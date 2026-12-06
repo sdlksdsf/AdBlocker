@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hush</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="popup">
+    <header>
+      <div class="logo"><img src="icons/32.png" alt="" />hush</div>
+      <span>YOUR QUIET SPACE</span
+      ><button id="settings" aria-label="Open settings">⚙</button>
+    </header>
+    <div class="site">
+      <span id="site">Loading current site…</span><span>⌄</span>
+    </div>
+    <div id="protection">
+      <div class="power-wrap">
+        <button
+          class="power"
+          id="power"
+          aria-label="Toggle protection for this site"
+          disabled
+        >
+          <svg
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M16 3v13M8 7a12 12 0 1 0 16 0" />
+          </svg>
+        </button>
+      </div>
+      <h1 class="heading" id="heading">A quieter corner of the web.</h1>
+      <div class="status" id="status">Loading protection…</div>
+    </div>
+    <div class="stats">
+      <div>
+        <strong id="blocked">—</strong><span>Recent network blocks¹</span>
+      </div>
+      <div><strong id="hidden">0</strong><span>Ad elements hidden²</span></div>
+    </div>
+    <div class="row">
+      <span>Block ads on this site</span
+      ><button
+        class="switch"
+        id="site-toggle"
+        role="switch"
+        aria-checked="false"
+        aria-label="Block ads on this site"
+        disabled
+      ></button>
+    </div>
+    <div class="row">
+      <span>Block known trackers (all sites)</span
+      ><button
+        class="switch"
+        id="trackers"
+        role="switch"
+        aria-checked="true"
+        aria-label="Block known trackers"
+      ></button>
+    </div>
+    <button class="reload" id="reload">Reload this page</button>
+    <div id="error" class="error" role="alert"></div>
+    <details>
+      <summary>About these counters</summary>
+      <p>
+        ¹ Block-rule matches for this tab retained by the browser, queried when
+        you open Hush. The toolbar badge is the browser’s native action count.
+        Some browsers restrict match feedback.<br />² Ad containers found on
+        page load across visits, stored locally. This is not a lifetime
+        network-request count; dynamically inserted containers are hidden by CSS
+        but not counted.
+      </p>
+    </details>
+    <footer class="foot">
+      <span>⌑ Your activity stays on your device.</span><span>v0.1.0</span>
+    </footer>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

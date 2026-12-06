@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hush — Settings</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <main class="options">
+      <header>
+        <div class="logo"><img src="icons/32.png" alt="" />hush</div>
+        <span>SETTINGS</span>
+      </header>
+      <h1>Your browser. Your rules.</h1>
+      <p>
+        Make a little space for the way you browse. Changes are saved on this
+        device.
+      </p>
+      <div id="error" class="error" role="alert"></div>
+      <section>
+        <h2>Protection</h2>
+        <div class="row">
+          <div>
+            Block ads<small
+              >Pause or resume all network and cosmetic protection.</small
+            >
+          </div>
+          <button
+            id="enabled"
+            class="switch"
+            role="switch"
+            aria-checked="true"
+            aria-label="Global protection"
+          ></button>
+        </div>
+        <div class="row">
+          <div>
+            Block known trackers<small
+              >Use the bundled EasyPrivacy network rules.</small
+            >
+          </div>
+          <button
+            id="trackers"
+            class="switch"
+            role="switch"
+            aria-checked="true"
+            aria-label="Block known trackers"
+          ></button>
+        </div>
+        <div class="row">
+          <div>
+            Hide ad containers<small
+              >Lightweight cosmetic filtering with no continuous
+              scanning.</small
+            >
+          </div>
+          <button
+            id="cosmetic"
+            class="switch"
+            role="switch"
+            aria-checked="true"
+            aria-label="Hide ad containers"
+          ></button>
+        </div>
+        <div class="row">
+          <div>
+            Light appearance<small
+              >A quieter interface, whichever side of the day.</small
+            >
+          </div>
+          <button
+            id="theme"
+            class="switch"
+            role="switch"
+            aria-checked="false"
+            aria-label="Light appearance"
+          ></button>
+        </div>
+      </section>
+      <section>
+        <h2>Site exceptions</h2>
+        <p>
+          Ads and trackers are allowed on these sites, including their
+          subdomains. Enter a hostname, not a full URL. Reload open pages after
+          changing protection.
+        </p>
+        <form id="add-site">
+          <input
+            id="hostname"
+            aria-label="Website hostname"
+            placeholder="example.com"
+            maxlength="253"
+            required
+            autocomplete="off"
+          /><button class="button primary" type="submit">Add site</button>
+        </form>
+        <ul class="exceptions" id="exceptions"></ul>
+        <p id="empty" class="empty">
+          No exceptions. Protection is enabled wherever your browser allows it.
+        </p>
+      </section>
+      <section>
+        <h2>Local data</h2>
+        <p>
+          No data leaves your browser. Back up your preferences or reset the
+          local cosmetic-filter counter. Browser-managed toolbar counts reset
+          independently.
+        </p>
+        <div class="actions">
+          <button class="button" id="export">Export settings</button
+          ><button class="button" id="import">Import settings</button
+          ><button class="button" id="reset">Reset hidden-element count</button
+          ><input
+            type="file"
+            id="file"
+            accept="application/json,.json"
+            hidden
+          />
+        </div>
+      </section>
+      <div class="toast" id="toast" role="status"></div>
+      <section>
+        <h2>About Hush</h2>
+        <p>
+          Version 0.1.0 · GPL-3.0-or-later<br />EasyList and EasyPrivacy network
+          rules bundled from uBlock Origin Lite. Rules update with each
+          extension release. Redirects, scriptlets, and advanced anti-adblock
+          workarounds are not included. No blocker can guarantee every ad is
+          blocked.
+        </p>
+        <p>
+          Permissions: network filtering applies blocking rules; website access
+          hides ad containers; active-tab access identifies the current site;
+          local storage saves your preferences. Hush has no telemetry, account,
+          or remote update service.
+        </p>
+        <a
+          href="https://github.com/sdlksdsf/AdBlocker"
+          target="_blank"
+          rel="noreferrer"
+          >Source, privacy policy & support ↗</a
+        >
+      </section>
+      <footer>
+        Hush is an independent community project. Your activity stays on your
+        device.
+      </footer>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
