@@ -8,7 +8,7 @@ process.on("uncaughtException", (error) => {
   else console.error(error);
   process.exit(1);
 });
-import { chromium as playwright } from "@playwright/test";
+import { chromium as playwright, expect } from "@playwright/test";
 import chromium from "@sparticuz/chromium";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -336,10 +336,14 @@ try {
     () => getComputedStyle(document.querySelector("ins")).display === "none",
   );
   assert.ok(await fixture.locator("#content").isVisible());
-  await options.waitForFunction(
-    async () =>
-      (await chrome.storage.local.get("hiddenTotal")).hiddenTotal >= 1,
-  );
+  await expect
+    .poll(
+      async () =>
+        (await worker.evaluate(() => chrome.storage.local.get("hiddenTotal")))
+          .hiddenTotal || 0,
+      { timeout: 10000 },
+    )
+    .toBeGreaterThanOrEqual(1);
   const before =
     (await worker.evaluate(() => chrome.storage.local.get("hiddenTotal")))
       .hiddenTotal || 0;
@@ -355,12 +359,14 @@ try {
       getComputedStyle(document.querySelector("#dynamic-banner")).display ===
       "none",
   );
-  await options.waitForFunction(
-    async (previous) =>
-      (await chrome.storage.local.get("hiddenTotal")).hiddenTotal ===
-      previous + 1,
-    before,
-  );
+  await expect
+    .poll(
+      async () =>
+        (await worker.evaluate(() => chrome.storage.local.get("hiddenTotal")))
+          .hiddenTotal || 0,
+      { timeout: 10000 },
+    )
+    .toBe(before + 1);
   await fixture.evaluate(() => {
     const el = document.querySelector("#dynamic-banner");
     el.remove();
@@ -514,11 +520,14 @@ try {
     await guardedPage.evaluate(() => Notification.requestPermission()),
     "denied",
   );
-  await settingsPage.waitForFunction(
-    async () =>
-      ((await chrome.storage.session.get("privacyEvents")).privacyEvents || [])
-        .length >= 4,
-  );
+  await expect
+    .poll(
+      async () =>
+        (await sw.evaluate(() => chrome.storage.session.get("privacyEvents")))
+          .privacyEvents?.length || 0,
+      { timeout: 10000 },
+    )
+    .toBeGreaterThanOrEqual(4);
   await settingsPage
     .getByRole("button", { name: "Clear permission activity" })
     .click();
