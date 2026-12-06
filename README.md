@@ -3,7 +3,7 @@
   <h1>Hush</h1>
   <p><strong>The internet. Without the interruptions.</strong></p>
   <p>A free, open-source Chromium ad blocker and its companion website.<br>Native network filtering. Per-site controls. No accounts or telemetry.</p>
-  <p><a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#development">Development</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+  <p><a href="https://hush-adblock.vercel.app">Website & download</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#development">Development</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
   <img src="https://img.shields.io/badge/Manifest-V3-acebc5?style=flat-square" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-acebc5?style=flat-square" alt="GPL-3.0-or-later" />
   <img src="https://img.shields.io/badge/status-early_release-acebc5?style=flat-square" alt="Early release" />

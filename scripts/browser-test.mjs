@@ -180,7 +180,7 @@ const context = await playwright.launchPersistentContext("", {
     ),
     "--disable-extensions-except=" + ext,
     "--load-extension=" + ext,
-    "--host-resolver-rules=MAP hush-fixture.test 127.0.0.1, MAP doubleclick.net 127.0.0.1",
+    "--host-resolver-rules=MAP hush-fixture.test 127.0.0.1, MAP ad.doubleclick.net 127.0.0.1",
     "--no-proxy-server",
   ],
   viewport: { width: 1100, height: 850 },
@@ -276,7 +276,7 @@ try {
     } catch {
       return "blocked";
     }
-  }, `http://doubleclick.net:${port}/hush-ad-fixture`);
+  }, `http://ad.doubleclick.net:${port}/hush-ad-fixture`);
   assert.equal(result, "blocked");
   assert.equal(
     (await failure).failure().errorText,
@@ -296,7 +296,7 @@ try {
   assert.equal(
     await fixture.evaluate(
       async (url) => await (await fetch(url)).text(),
-      `http://doubleclick.net:${port}/hush-ad-fixture`,
+      `http://ad.doubleclick.net:${port}/hush-ad-fixture`,
     ),
     "allowed",
   );
