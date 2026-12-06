@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 const server = spawn("npm", ["run", "dev", "--", "--port", "5173"], {
   stdio: ["ignore", "pipe", "pipe"],
+  detached: true,
 });
 const ready = new Promise((resolve, reject) => {
   const timer = setTimeout(
@@ -29,5 +30,7 @@ try {
   const code = await new Promise((resolve) => child.on("exit", resolve));
   process.exitCode = code ?? 1;
 } finally {
-  server.kill("SIGTERM");
+  try {
+    process.kill(-server.pid, "SIGTERM");
+  } catch {}
 }
