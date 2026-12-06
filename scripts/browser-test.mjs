@@ -1,3 +1,13 @@
+process.on("uncaughtException", (error) => {
+  const message = (error.stack || String(error))
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+  if (process.env.CI)
+    console.error("::error title=Browser integration failure::" + message);
+  else console.error(error);
+  process.exit(1);
+});
 import { chromium as playwright } from "@playwright/test";
 import chromium from "@sparticuz/chromium";
 import assert from "node:assert/strict";
