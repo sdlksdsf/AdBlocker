@@ -1,0 +1,33 @@
+import { spawn } from "node:child_process";
+const server = spawn("npm", ["run", "dev", "--", "--port", "5173"], {
+  stdio: ["ignore", "pipe", "pipe"],
+});
+const ready = new Promise((resolve, reject) => {
+  const timer = setTimeout(
+    () => reject(new Error("Dev server startup timeout")),
+    30000,
+  );
+  server.stdout.on("data", (data) => {
+    process.stdout.write(data);
+    if (data.toString().includes("Local:")) {
+      clearTimeout(timer);
+      resolve();
+    }
+  });
+  server.stderr.on("data", (data) => process.stderr.write(data));
+  server.on("exit", (code) => {
+    clearTimeout(timer);
+    reject(new Error("Server exited: " + code));
+  });
+});
+try {
+  await ready;
+  const child = spawn(process.execPath, ["scripts/browser-test.mjs"], {
+    stdio: "inherit",
+    env: { ...process.env, USE_FULL_CHROMIUM: "1", RUN_EXTENSION: "1" },
+  });
+  const code = await new Promise((resolve) => child.on("exit", resolve));
+  process.exitCode = code ?? 1;
+} finally {
+  server.kill("SIGTERM");
+}

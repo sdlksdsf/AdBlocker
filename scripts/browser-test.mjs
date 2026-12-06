@@ -4,9 +4,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import path from "node:path";
+import http from "node:http";
 import { execFileSync } from "node:child_process";
 // The serverless browser bundles NSS; extract locally on minimal Linux images.
-if (process.platform === "linux" && !process.env.CHROMIUM_PATH) {
+if (
+  process.platform === "linux" &&
+  !process.env.CHROMIUM_PATH &&
+  !process.env.USE_FULL_CHROMIUM
+) {
   const dir = path.resolve(".cache/browser-libs");
   if (!fs.existsSync(dir + "/lib/libnspr4.so")) {
     fs.mkdirSync(dir, { recursive: true });
@@ -24,10 +29,17 @@ if (process.platform === "linux" && !process.env.CHROMIUM_PATH) {
     (process.env.LD_LIBRARY_PATH ? ":" + process.env.LD_LIBRARY_PATH : "");
 }
 const executablePath =
-  process.env.CHROMIUM_PATH || (await chromium.executablePath());
+  process.env.CHROMIUM_PATH ||
+  (process.env.USE_FULL_CHROMIUM
+    ? playwright.executablePath()
+    : await chromium.executablePath());
+const launchArgs =
+  process.env.CHROMIUM_PATH || process.env.USE_FULL_CHROMIUM
+    ? ["--no-sandbox", "--disable-dev-shm-usage"]
+    : chromium.args;
 const browser = await playwright.launch({
   executablePath,
-  args: chromium.args,
+  args: launchArgs,
   headless: true,
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -153,11 +165,13 @@ const context = await playwright.launchPersistentContext("", {
   headless: true,
   ignoreDefaultArgs: ["--disable-extensions"],
   args: [
-    ...chromium.args.filter(
+    ...launchArgs.filter(
       (a) => !a.includes("disable-extensions") && !a.includes("single-process"),
     ),
     "--disable-extensions-except=" + ext,
     "--load-extension=" + ext,
+    "--host-resolver-rules=MAP hush-fixture.test 127.0.0.1, MAP doubleclick.net 127.0.0.1",
+    "--no-proxy-server",
   ],
   viewport: { width: 1100, height: 850 },
 });
@@ -221,4 +235,65 @@ assert.equal(await popup.locator("#error").textContent(), "");
 console.log(
   "Real Chromium extension loaded. Rulesets, exception add/remove, global pause, tracker toggle, popup and settings passed.",
 );
-await context.close();
+// End-to-end network fixture: both hostnames resolve locally. No real ad requests.
+const fixtureServer = http.createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.url.startsWith("/hush-ad-fixture")) {
+    res.end("allowed");
+    return;
+  }
+  res.setHeader("Content-Type", "text/html");
+  res.end(
+    '<!doctype html><title>Hush test</title><p id="content">Legitimate content</p><ins class="adsbygoogle">Ad fixture</ins>',
+  );
+});
+await new Promise((resolve) => fixtureServer.listen(0, "127.0.0.1", resolve));
+const port = fixtureServer.address().port;
+try {
+  const fixture = await context.newPage();
+  await fixture.goto(`http://hush-fixture.test:${port}`);
+  await fixture.waitForFunction(
+    () => getComputedStyle(document.querySelector("ins")).display === "none",
+  );
+  assert.ok(await fixture.locator("#content").isVisible());
+  const failure = fixture.waitForEvent("requestfailed", (r) =>
+    r.url().includes("/hush-ad-fixture"),
+  );
+  const result = await fixture.evaluate(async (url) => {
+    try {
+      return await (await fetch(url)).text();
+    } catch {
+      return "blocked";
+    }
+  }, `http://doubleclick.net:${port}/hush-ad-fixture`);
+  assert.equal(result, "blocked");
+  assert.equal(
+    (await failure).failure().errorText,
+    "net::ERR_BLOCKED_BY_CLIENT",
+  );
+  await options
+    .getByRole("textbox", { name: "Website hostname" })
+    .fill("hush-fixture.test");
+  await options.getByRole("button", { name: "Add site", exact: true }).click();
+  await options
+    .getByRole("button", { name: "Remove hush-fixture.test" })
+    .waitFor();
+  await fixture.reload();
+  await fixture.waitForFunction(
+    () => getComputedStyle(document.querySelector("ins")).display !== "none",
+  );
+  assert.equal(
+    await fixture.evaluate(
+      async (url) => await (await fetch(url)).text(),
+      `http://doubleclick.net:${port}/hush-ad-fixture`,
+    ),
+    "allowed",
+  );
+  console.log(
+    "Native network blocking confirmed (ERR_BLOCKED_BY_CLIENT); per-site exception restores local ad endpoint and cosmetic content.",
+  );
+} finally {
+  await context.close();
+  await new Promise((resolve) => fixtureServer.close(resolve));
+}
