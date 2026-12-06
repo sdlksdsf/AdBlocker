@@ -4,6 +4,10 @@ import { hostname, validateSettings } from "./core.js";
 let s,
   busy = false;
 function render() {
+  document.body.dataset.ready = "true";
+  document.querySelectorAll("button").forEach((b) => {
+    b.disabled = busy;
+  });
   theme(s);
   [
     "enabled",
@@ -32,6 +36,7 @@ function render() {
 async function save(patch) {
   if (busy) return false;
   busy = true;
+  render();
   try {
     s = await send("save-settings", { patch });
     render();
@@ -44,6 +49,7 @@ async function save(patch) {
     return false;
   } finally {
     busy = false;
+    render();
   }
 }
 for (const key of [

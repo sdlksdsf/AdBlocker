@@ -27,6 +27,7 @@
             >
           </div>
           <button
+            disabled
             id="enabled"
             class="switch"
             role="switch"
@@ -41,6 +42,7 @@
             >
           </div>
           <button
+            disabled
             id="trackers"
             class="switch"
             role="switch"
@@ -56,6 +58,7 @@
             >
           </div>
           <button
+            disabled
             id="cosmetic"
             class="switch"
             role="switch"
@@ -70,6 +73,7 @@
             >
           </div>
           <button
+            disabled
             id="theme"
             class="switch"
             role="switch"
@@ -94,6 +98,7 @@
             >
           </div>
           <button
+            disabled
             id="privacy"
             class="switch"
             role="switch"
@@ -109,6 +114,7 @@
             >
           </div>
           <button
+            disabled
             id="privacyNotices"
             class="switch"
             role="switch"
@@ -130,7 +136,7 @@
           exhaustive audit.
         </p>
         <ul id="privacy-events" class="privacy-events"></ul>
-        <button id="clear-privacy-events" class="button">
+        <button disabled id="clear-privacy-events" class="button">
           Clear permission activity
         </button>
       </section>
@@ -145,6 +151,7 @@
             >
           </div>
           <button
+            disabled
             id="youtube"
             class="switch"
             role="switch"
@@ -168,7 +175,9 @@
             maxlength="253"
             required
             autocomplete="off"
-          /><button class="button primary" type="submit">Add site</button>
+          /><button disabled class="button primary" type="submit">
+            Add site
+          </button>
         </form>
         <ul class="exceptions" id="exceptions"></ul>
         <p id="empty" class="empty">
@@ -183,9 +192,10 @@
           independently.
         </p>
         <div class="actions">
-          <button class="button" id="export">Export settings</button
-          ><button class="button" id="import">Import settings</button
-          ><button class="button" id="reset">Reset hidden-element count</button
+          <button disabled class="button" id="export">Export settings</button
+          ><button disabled class="button" id="import">Import settings</button
+          ><button disabled class="button" id="reset">
+            Reset hidden-element count</button
           ><input
             type="file"
             id="file"

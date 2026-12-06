@@ -336,7 +336,10 @@ try {
     () => getComputedStyle(document.querySelector("ins")).display === "none",
   );
   assert.ok(await fixture.locator("#content").isVisible());
-  await fixture.waitForTimeout(1000);
+  await options.waitForFunction(
+    async () =>
+      (await chrome.storage.local.get("hiddenTotal")).hiddenTotal >= 1,
+  );
   const before =
     (await worker.evaluate(() => chrome.storage.local.get("hiddenTotal")))
       .hiddenTotal || 0;
@@ -438,13 +441,19 @@ try {
   const guardId = new URL(sw.url()).host;
   const settingsPage = await guarded.newPage();
   await settingsPage.goto(`chrome-extension://${guardId}/options.html`);
+  await settingsPage.locator('body[data-ready="true"]').waitFor();
   await settingsPage
     .getByRole("switch", { name: "Privacy Guard", exact: true })
     .click();
   await settingsPage.waitForFunction(
     () =>
       document.querySelector("#privacy").getAttribute("aria-checked") ===
-      "true",
+        "true" || Boolean(document.querySelector("#error").textContent),
+  );
+  assert.equal(
+    await settingsPage.locator("#error").textContent(),
+    "",
+    "Guard must enable without an API error",
   );
   for (const category of [
     "geolocation",
