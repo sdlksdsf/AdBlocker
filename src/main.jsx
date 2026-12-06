@@ -820,10 +820,11 @@ function App() {
               When enabled, Hush requests browser permission to block location,
               camera, microphone and notification access on regular-profile
               websites, including previously granted access. This applies
-              independently of ad-blocking exceptions. Turning it off removes
-              Hush’s permission rules; reload open tabs to remove its API
-              guards. Existing camera or microphone streams may need to be
-              stopped by closing the page.
+              independently of ad-blocking exceptions. It also restricts
+              non-proxied WebRTC UDP and disables hyperlink auditing; calls may
+              be affected. Turning it off removes Hush’s permission rules;
+              reload open tabs to remove its API guards. Existing camera or
+              microphone streams may need to be stopped by closing the page.
             </p>
             <p>
               The optional activity log stores up to 100 recent page-reported
@@ -846,11 +847,12 @@ function App() {
             </p>
             <h3>Permissions, explained</h3>
             <p>
-              Network-rule permission lets the browser filter requests. Website
-              access lets Hush hide ad containers and apply per-site exceptions.
-              Storage saves your choices. Active-tab access identifies the
-              current site when you open the popup. Hush does not read passwords
-              or form fields.
+              Optional contentSettings, scripting and privacy permissions enable
+              Privacy Guard only after consent. Network-rule permission lets the
+              browser filter requests. Website access lets Hush hide ad
+              containers and apply per-site exceptions. Storage saves your
+              choices. Active-tab access identifies the current site when you
+              open the popup. Hush does not read passwords or form fields.
             </p>
             <h3>This website & third parties</h3>
             <p>
