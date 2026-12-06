@@ -1,11 +1,17 @@
 # Stable-release gates
 
-Automated checks completed in the development sandbox:
+Automated checks completed locally and in GitHub CI:
 
 - [x] Core logic, manifest/rules validation and mocked service-worker tests
 - [x] Production site build and downloadable ZIP generation
 - [x] Website desktop/mobile browser checks, dark/light persistence and dialogs
 - [x] Actual popup HTML/JS tested against a deterministic browser-API fixture
+- [x] Full native Chromium extension load, settings and ruleset updates on Linux CI
+- [x] Native network rejection (`ERR_BLOCKED_BY_CLIENT`) using a locally resolved known ad hostname
+- [x] Per-site exception restores the blocked local request and cosmetic content
+- [x] Ordinary fixture page content remains visible
+
+Evidence: https://github.com/sdlksdsf/AdBlocker/actions/runs/47659860702
 
 Still required before advertising a stable browser-store release:
 

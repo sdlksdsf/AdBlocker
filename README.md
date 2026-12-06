@@ -11,7 +11,7 @@
 
 ---
 
-> **Release status:** 0.1.0 is an unpacked early release, not a browser-store listing. The website is a working download and installation portal. Full Chromium extension integration and cross-browser QA remain release gates; see [testing](#testing). No claims of universal ad blocking, undetectability, or zero resource use.
+> **Release status:** 0.1.0 is an unpacked early release, not a browser-store listing. The website is a working download and installation portal. Automated native Chromium integration passes in GitHub CI; individual browser/OS QA and store review remain release gates. See [testing](#testing). No claims of universal ad blocking, undetectability, or zero resource use.
 
 ## Features
 
@@ -59,7 +59,7 @@ The capture above uses the actual popup HTML/CSS with deterministic example-site
 
 | Platform                      | Status                                                                               |
 | ----------------------------- | ------------------------------------------------------------------------------------ |
-| Chrome 121+, desktop          | Target platform; native runtime QA required                                          |
+| Chrome 121+, desktop          | Target platform; native Chromium CI passes, manual Chrome QA required                |
 | Edge / Brave / Opera, desktop | Chromium-compatible target; individual browser QA required                           |
 | Windows / macOS / Linux       | Supported through compatible desktop browsers; not a system-wide blocker             |
 | Android                       | Only browsers that support loading compatible MV3 extensions; not Chrome for Android |
@@ -86,7 +86,7 @@ The popup requests recent browser-retained matches for the active tab via `activ
 
 ## Development
 
-Requires Node.js 22.12+ and npm. No environment variables, API keys, database, or backend required.
+Requires Node.js 22.12+ and npm. No application environment variables, API keys, database, or backend required.
 
 ```sh
 npm ci
@@ -106,7 +106,7 @@ extension/           Manifest V3 extension; load directly without a build
 src/                 React website (not shipped in the extension)
 public/              Self-hosted assets and generated downloads
 scripts/             Packaging, pinned rules refresh, browser checks
- tests/              Core and mocked service-worker tests
+tests/               Core and mocked service-worker tests
 ```
 
 ### Refreshing lists
@@ -125,7 +125,9 @@ npm run test:browser
 
 The bundled headless-shell browser runs website checks and actual popup UI code against a deterministic browser-API fixture. These tests passed for theme persistence, mobile overflow, navigation, demo toggles, downloads, FAQ/privacy dialogs, and popup switches. A minimal Linux image may use the bundled NSS libraries extracted under `.cache/`.
 
-**Native extension integration was not executed successfully in the development sandbox**: the available headless-shell build does not load extensions; downloads of a full Chromium build were blocked by outbound-network restrictions. The following opt-in integration suite requires a full extension-capable Chromium executable:
+**Native extension integration passed on GitHub’s full Chromium/Linux runner** ([verified run](https://github.com/sdlksdsf/AdBlocker/actions/runs/47659860702)). The real extension loaded, site exceptions updated native rules, global pause and tracker switches changed rulesets, and a controlled local ad endpoint was blocked with `ERR_BLOCKED_BY_CLIENT`. Allowlisting the fixture site restored the request and cosmetic content. Legitimate page content remained visible.
+
+The development sandbox only provides headless-shell and cannot run that native suite locally. GitHub CI installs full Chromium and runs it automatically. You can also run it with a full extension-capable executable:
 
 ```sh
 RUN_EXTENSION=1 CHROMIUM_PATH=/path/to/chromium npm run test:browser
