@@ -588,7 +588,9 @@ function App() {
             <p>
               Blocking ads shouldn’t mean trading away your privacy. Hush works
               on your device, without an account, remote analytics, or a server
-              watching over your shoulder.
+              watching over your shoulder. Optional Privacy Guard blocks
+              sensitive permissions and limits WebRTC exposure. It does not hide
+              your public IP.
             </p>
             <div className="privacy-points">
               <span>

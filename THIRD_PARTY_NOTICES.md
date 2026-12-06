@@ -24,7 +24,7 @@ Hush is an independent project, not affiliated with browser vendors, EasyList, A
 - Vite — MIT, Vite contributors (build tooling).
 - fflate — MIT, Arjun Barrett (packaging tooling).
 
-The Hush wordmark, icon, interface, CSS sphere, and CSS illustrations are original project assets. Browser names are trademarks of their respective owners. Monochrome browser symbols are illustrative, not endorsements.
+The Hush wordmark, icon, interface, CSS sphere, and CSS illustrations are original project assets. Browser names are trademarks of their respective owners. Browser artwork identifies compatibility, not endorsement.
 
 ## Version 0.2 identity refresh
 

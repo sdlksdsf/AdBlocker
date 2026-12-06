@@ -415,6 +415,49 @@ try {
   console.log(
     "Native network blocking confirmed (ERR_BLOCKED_BY_CLIENT); per-site exception restores local ad endpoint and cosmetic content.",
   );
+  // Fully intercepted local fixture. Never downloads a real YouTube video/ad.
+  const yt = await context.newPage();
+  await yt.route("https://www.youtube.com/hush-fixture", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><title>YouTube Assist fixture</title><ytd-ad-slot-renderer>Sponsored fixture</ytd-ad-slot-renderer><div id="movie_player" class="ad-showing"><button class="ytp-ad-skip-button" onclick="this.dataset.clicked='yes';document.querySelector('#movie_player').classList.remove('ad-showing')">Skip</button><video id="content-video"></video></div>`,
+    }),
+  );
+  await yt.goto("https://www.youtube.com/hush-fixture");
+  await yt.waitForFunction(
+    () =>
+      document.querySelector(".ytp-ad-skip-button").dataset.clicked === "yes",
+  );
+  assert.equal(
+    await yt
+      .locator("ytd-ad-slot-renderer")
+      .evaluate((el) => getComputedStyle(el).display),
+    "none",
+  );
+  assert.equal(await yt.locator("video").evaluate((el) => el.currentTime), 0);
+  await options
+    .getByRole("switch", { name: "YouTube Assist", exact: true })
+    .click();
+  await options.waitForFunction(
+    () =>
+      document.querySelector("#youtube").getAttribute("aria-checked") ===
+      "false",
+  );
+  await yt.reload();
+  await yt.waitForTimeout(500);
+  assert.notEqual(
+    await yt
+      .locator("ytd-ad-slot-renderer")
+      .evaluate((el) => getComputedStyle(el).display),
+    "none",
+  );
+  assert.equal(
+    await yt.locator(".ytp-ad-skip-button").getAttribute("data-clicked"),
+    null,
+  );
+  console.log(
+    "YouTube Assist fixture passed: known banner hidden, exposed ad skip button clicked, video timeline unchanged, toggle disables assistance.",
+  );
 } finally {
   await context.close();
   await new Promise((resolve) => fixtureServer.close(resolve));

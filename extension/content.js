@@ -42,9 +42,9 @@
     const count = delta;
     delta = 0;
     flushTimer = null;
-    if (count)
+    for (let remaining = count; remaining > 0; remaining -= 10000)
       chrome.runtime
-        .sendMessage({ type: "hidden", count: Math.min(count, 10000) })
+        .sendMessage({ type: "hidden", count: Math.min(remaining, 10000) })
         .catch(() => {});
   };
   function countElement(el) {
@@ -95,8 +95,22 @@
           record.type === "attributes" ? [record.target] : record.addedNodes;
         for (const node of nodes)
           if (node.nodeType === 1) {
+            if (overflow) continue;
+            let covered = false;
+            for (const queued of pending) {
+              if (queued === node || queued.contains(node)) {
+                covered = true;
+                break;
+              }
+            }
+            if (covered) continue;
+            for (const queued of pending)
+              if (node.contains(queued)) pending.delete(queued);
             if (pending.size < 150) pending.add(node);
-            else overflow = true;
+            else {
+              overflow = true;
+              pending.clear();
+            }
           }
       }
       if (!timer && (pending.size || overflow)) timer = setTimeout(flush, 200);
