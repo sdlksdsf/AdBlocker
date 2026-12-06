@@ -10,7 +10,7 @@ const ready = new Promise((resolve, reject) => {
   );
   server.stdout.on("data", (data) => {
     process.stdout.write(data);
-    if (data.toString().includes("Local:")) {
+    if (data.toString().includes("ready in")) {
       clearTimeout(timer);
       resolve();
     }
@@ -29,6 +29,14 @@ try {
   });
   const code = await new Promise((resolve) => child.on("exit", resolve));
   process.exitCode = code ?? 1;
+} catch (error) {
+  console.error(
+    "::error title=CI server runner::" +
+      (error.stack || String(error))
+        .replaceAll("%", "%25")
+        .replaceAll("\n", "%0A"),
+  );
+  process.exitCode = 1;
 } finally {
   try {
     process.kill(-server.pid, "SIGTERM");
