@@ -505,7 +505,7 @@ try {
     "Guard must enable without an API error",
   );
   for (const category of [
-    "geolocation",
+    "location",
     "camera",
     "microphone",
     "notifications",
@@ -593,7 +593,7 @@ try {
     await sw.evaluate(
       async () =>
         (
-          await chrome.contentSettings.geolocation.get({
+          await chrome.contentSettings.location.get({
             primaryUrl: "https://example.com",
           })
         ).setting,

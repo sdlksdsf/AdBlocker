@@ -1,7 +1,7 @@
 // Browser-enforced permission rules are the security boundary; page hooks only
 // deny selected API calls early and provide best-effort, page-observable signals.
 export const guardPermissions = ["contentSettings", "scripting", "privacy"];
-const categories = ["geolocation", "camera", "microphone", "notifications"];
+const categories = ["location", "camera", "microphone", "notifications"];
 const scriptId = "hush-privacy-guard";
 export async function guardGranted() {
   return chrome.permissions.contains({ permissions: guardPermissions });

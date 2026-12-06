@@ -34,7 +34,7 @@ globalThis.chrome = {
     },
   },
   contentSettings: Object.fromEntries(
-    ["geolocation", "camera", "microphone", "notifications"].map((k) => [
+    ["location", "camera", "microphone", "notifications"].map((k) => [
       k,
       {
         set: async (v) => settingsCalls.push([k, "set", v]),
