@@ -175,13 +175,18 @@
     }
   }
   // Page-observed signals are advisory, not trusted evidence of every request.
+  const signalTimes = new Map();
   document.addEventListener("hush:permission-attempt", (e) => {
+    if (!privacy) return;
     if (
       !["geolocation", "camera", "microphone", "notifications"].includes(
         e.detail,
       )
     )
       return;
+    const now = Date.now();
+    if (now - (signalTimes.get(e.detail) || 0) < 5000) return;
+    signalTimes.set(e.detail, now);
     chrome.runtime
       .sendMessage({ type: "permission-attempt", kind: e.detail })
       .catch(() => {});

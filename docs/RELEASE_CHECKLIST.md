@@ -10,11 +10,16 @@ Automated checks completed locally and in GitHub CI:
 - [x] Native network rejection (`ERR_BLOCKED_BY_CLIENT`) using a locally resolved known ad hostname
 - [x] Per-site exception restores the blocked local request and cosmetic content
 - [x] Ordinary fixture page content remains visible
+- [x] Dynamic banner counts and reinsertion deduplication
+- [x] Controlled YouTube banner/skip-button fixture and disabled state
+- [x] Native Privacy Guard permission blocking, settings, logging and cleanup (pregranted test permissions)
+- [x] Website reduced-motion and 390/768/1024/1440px overflow checks
 
-Evidence: https://github.com/sdlksdsf/AdBlocker/actions/runs/47659860702
+Evidence: https://github.com/sdlksdsf/AdBlocker/actions/runs/47662787506
 
 Still required before advertising a stable browser-store release:
 
+- [ ] Test optional Privacy Guard permission grant/deny UX manually in each target browser
 - [ ] Load the real extension in Chrome, Edge, Brave and Opera; confirm no manifest/ruleset/service-worker errors
 - [ ] Request a known blocked endpoint and verify `ERR_BLOCKED_BY_CLIENT`; do not treat a DNS failure as blocking
 - [ ] Verify legitimate content and upstream allow rules remain usable

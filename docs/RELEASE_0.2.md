@@ -37,3 +37,5 @@ Download `hush-0.2.0.zip`, replace the existing extracted files, click Reload in
 ## Verification
 
 Unit/API-fixture tests and website/popup checks run locally. Full native Chromium CI tests include dynamic banner deduplication, network exceptions, four permission categories, WebRTC/link-auditing settings, signal logging, clearing and disabling. The headless privacy-enforcement fixture pregrants optional permissions in a test-only manifest to avoid automating browser chrome; production retains opt-in permissions. Manual grant/deny UX and other browsers still need testing.
+
+Native Chromium/Linux verification passed in [GitHub run 47662787506](https://github.com/sdlksdsf/AdBlocker/actions/runs/47662787506), including network filtering, banner deduplication, the controlled YouTube Assist fixture, and optional-guard browser enforcement/cleanup. This does not certify every production YouTube format, browser vendor, operating system, or the manual optional-permission prompt.

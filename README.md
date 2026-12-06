@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/favicon.svg" width="64" alt="Hush icon" />
+  <img src="public/brand/hush-mark.png" width="64" alt="Hush icon" />
   <h1>Hush</h1>
   <p><strong>The internet. Without the interruptions.</strong></p>
   <p>A free, open-source Chromium ad blocker and its companion website.<br>Native network filtering. Per-site controls. No accounts or telemetry.</p>
@@ -129,7 +129,7 @@ npm run test:browser
 
 The bundled headless-shell browser runs website checks and actual popup UI code against a deterministic browser-API fixture. These tests passed for theme persistence, mobile overflow, navigation, demo toggles, downloads, FAQ/privacy dialogs, and popup switches. A minimal Linux image may use the bundled NSS libraries extracted under `.cache/`.
 
-**Native extension integration passed on GitHub’s full Chromium/Linux runner** ([verified run](https://github.com/sdlksdsf/AdBlocker/actions/runs/47659860702)). The real extension loaded, site exceptions updated native rules, global pause and tracker switches changed rulesets, and a controlled local ad endpoint was blocked with `ERR_BLOCKED_BY_CLIENT`. Allowlisting the fixture site restored the request and cosmetic content. Legitimate page content remained visible.
+**Native extension integration passed on GitHub’s full Chromium/Linux runner** ([verified run](https://github.com/sdlksdsf/AdBlocker/actions/runs/47662787506)). The real extension loaded, site exceptions updated native rules, global pause and tracker switches changed rulesets, and a controlled local ad endpoint was blocked with `ERR_BLOCKED_BY_CLIENT`. Allowlisting the fixture site restored the request and cosmetic content. Legitimate page content remained visible. Version 0.2 CI also verifies dynamic-container deduplication, a controlled YouTube skip-button fixture, and Privacy Guard enforcement/cleanup. The privacy test uses a separate manifest with pregranted optional permissions; the production manifest remains opt-in. Manual prompt UX still needs QA.
 
 The development sandbox only provides headless-shell and cannot run that native suite locally. GitHub CI installs full Chromium and runs it automatically. You can also run it with a full extension-capable executable:
 
