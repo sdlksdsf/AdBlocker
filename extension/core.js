@@ -2,6 +2,9 @@ export const defaults = {
   enabled: true,
   trackers: true,
   cosmetic: true,
+  privacy: false,
+  privacyNotices: true,
+  youtube: true,
   exceptions: [],
   theme: "dark",
 };
@@ -53,6 +56,11 @@ export function validateSettings(s) {
   for (const key of ["enabled", "trackers", "cosmetic"]) {
     if (typeof s[key] !== "boolean") throw new Error("Invalid " + key);
     result[key] = s[key];
+  }
+  for (const key of ["privacy", "privacyNotices", "youtube"]) {
+    if (s[key] !== undefined && typeof s[key] !== "boolean")
+      throw new Error("Invalid " + key);
+    result[key] = s[key] ?? defaults[key];
   }
   if (!Array.isArray(s.exceptions) || s.exceptions.length > 500)
     throw new Error("A maximum of 500 site exceptions is supported.");

@@ -51,8 +51,8 @@
         <div class="row">
           <div>
             Hide ad containers<small
-              >Lightweight cosmetic filtering with no continuous
-              scanning.</small
+              >Batched checks of dynamic banners, with per-element
+              counting.</small
             >
           </div>
           <button
@@ -75,6 +75,81 @@
             role="switch"
             aria-checked="false"
             aria-label="Light appearance"
+          ></button>
+        </div>
+      </section>
+      <section class="privacy-card" id="privacy-section">
+        <h2>Privacy Guard</h2>
+        <p>
+          Opt-in browser rules block location, camera, microphone and
+          notifications, including previously granted access. Independent of ad
+          blocking and site exceptions. Applies to regular-profile tabs;
+          incognito is not covered.
+        </p>
+        <div class="row">
+          <div>
+            Enable Privacy Guard<small
+              >Requests optional browser permissions. Reload existing tabs after
+              changing.</small
+            >
+          </div>
+          <button
+            id="privacy"
+            class="switch"
+            role="switch"
+            aria-checked="false"
+            aria-label="Privacy Guard"
+          ></button>
+        </div>
+        <div class="row">
+          <div>
+            Quiet page notices<small
+              >Show a dismissible notice when a guarded API attempt is
+              observed.</small
+            >
+          </div>
+          <button
+            id="privacyNotices"
+            class="switch"
+            role="switch"
+            aria-checked="true"
+            aria-label="Quiet page notices"
+          ></button>
+        </div>
+        <p>
+          <strong>Not anonymity:</strong> websites still see your public IP and
+          may infer approximate location from it. Cookies, fingerprinting,
+          existing media streams and all other APIs are not blocked by this
+          feature. Close an already-streaming tab to stop its media. Other
+          extensions or browser policy can affect permission control.
+        </p>
+        <h3>Recent permission activity</h3>
+        <p>
+          Up to 100 page-reported attempts, kept only for this browser session.
+          Page scripts can imitate or evade these signals. This is not an
+          exhaustive audit.
+        </p>
+        <ul id="privacy-events" class="privacy-events"></ul>
+        <button id="clear-privacy-events" class="button">
+          Clear permission activity
+        </button>
+      </section>
+      <section>
+        <h2>YouTube Assist</h2>
+        <div class="row">
+          <div>
+            Hide sponsored containers & skip available ads<small
+              >Works with cosmetic filtering. Skips only when YouTube exposes a
+              skip button in its ad player. No guaranteed in-stream ad
+              removal.</small
+            >
+          </div>
+          <button
+            id="youtube"
+            class="switch"
+            role="switch"
+            aria-checked="true"
+            aria-label="YouTube Assist"
           ></button>
         </div>
       </section>
@@ -123,7 +198,7 @@
       <section>
         <h2>About Hush</h2>
         <p>
-          Version 0.1.0 · GPL-3.0-or-later<br />EasyList and EasyPrivacy network
+          Version 0.2.0 · GPL-3.0-or-later<br />EasyList and EasyPrivacy network
           rules bundled from uBlock Origin Lite. Rules update with each
           extension release. Redirects, scriptlets, and advanced anti-adblock
           workarounds are not included. No blocker can guarantee every ad is

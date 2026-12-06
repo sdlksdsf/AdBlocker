@@ -57,6 +57,11 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:5173");
 await page.evaluate(() => document.fonts.ready);
+// Visit each reveal target before a full-page capture; do not fake a scroll listener.
+for (const target of await page.locator(".reveal").all())
+  await target.scrollIntoViewIfNeeded();
+await page.evaluate(() => scrollTo(0, 0));
+await page.waitForTimeout(700);
 await page.screenshot({ path: "docs/website-dark.png", fullPage: true });
 await page
   .getByRole("button", { name: "Pause demo protection", exact: true })
@@ -71,6 +76,10 @@ await page.getByRole("button", { name: "Toggle color theme" }).click();
 assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
 await page.reload();
 assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+for (const target of await page.locator(".reveal").all())
+  await target.scrollIntoViewIfNeeded();
+await page.evaluate(() => scrollTo(0, 0));
+await page.waitForTimeout(700);
 await page.screenshot({ path: "docs/website-light.png", fullPage: true });
 await page.getByRole("button", { name: "Get Hush", exact: true }).click();
 await page.getByRole("button", { name: "Opera", exact: true }).last().click();
@@ -82,9 +91,9 @@ const download = await Promise.all([
   page.waitForEvent("download"),
   page.getByRole("link", { name: /Download Hush/ }).click(),
 ]);
-assert.equal(download[0].suggestedFilename(), "hush-0.1.0.zip");
+assert.equal(download[0].suggestedFilename(), "hush-0.2.0.zip");
 await page.keyboard.press("Escape");
-assert.ok(!(await page.locator("dialog").isVisible()));
+await page.locator("dialog").waitFor({ state: "hidden" });
 await page.getByRole("button", { name: "Privacy policy", exact: true }).click();
 assert.ok(
   await page
@@ -92,6 +101,7 @@ assert.ok(
     .isVisible(),
 );
 await page.keyboard.press("Escape");
+await page.locator("dialog").waitFor({ state: "hidden" });
 await page.getByText("Will it block every ad?", { exact: true }).click();
 assert.ok(
   await page
@@ -103,18 +113,43 @@ await page.goto("http://localhost:5173");
 assert.ok(
   await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 );
+for (const target of await page.locator(".reveal").all())
+  await target.scrollIntoViewIfNeeded();
+await page.evaluate(() => scrollTo(0, 0));
+await page.waitForTimeout(700);
 await page.screenshot({ path: "docs/website-mobile.png", fullPage: true });
 await page.getByRole("button", { name: "Toggle navigation" }).click();
 assert.ok(await page.locator(".nav-links").isVisible());
+await page.emulateMedia({ reducedMotion: "reduce" });
+await page.reload();
+assert.ok(
+  await page
+    .locator(".feature-card")
+    .first()
+    .evaluate((el) => getComputedStyle(el).opacity === "1"),
+);
+for (const width of [390, 768, 1024, 1440]) {
+  await page.setViewportSize({ width, height: 900 });
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    `No overflow at ${width}`,
+  );
+}
 assert.deepEqual(errors, []);
 // Render the actual popup code against a deterministic browser-API fixture.
 // This tests UI behavior, not native Chromium extension loading.
-const ui = await browser.newPage({ viewport: { width: 360, height: 650 } });
+const ui = await browser.newPage({ viewport: { width: 400, height: 850 } });
+ui.on("pageerror", (e) => errors.push(e.message));
 await ui.addInitScript(() => {
   let settings = {
     enabled: true,
     trackers: true,
     cosmetic: true,
+    privacy: false,
+    privacyNotices: true,
+    youtube: true,
     exceptions: [],
     theme: "dark",
   };
@@ -125,11 +160,17 @@ await ui.addInitScript(() => {
         value:
           m.type === "save-settings"
             ? (settings = { ...settings, ...m.patch })
-            : settings,
+            : m.type === "get-privacy-events"
+              ? []
+              : settings,
       }),
       openOptionsPage: () => {},
     },
-    storage: { local: { get: async () => ({ hiddenTotal: 0 }) } },
+    storage: {
+      local: { get: async () => ({ hiddenTotal: 0 }) },
+      onChanged: { addListener: () => {} },
+    },
+    permissions: { request: async () => true },
     tabs: {
       query: async () => [{ id: 1, url: "https://example.com" }],
       reload: async () => {},
@@ -141,9 +182,11 @@ await ui.addInitScript(() => {
 });
 await ui.goto("http://localhost:5173/extension/popup.html");
 await ui.getByText("Protection is on", { exact: true }).waitFor();
+await ui.evaluate(() => (document.body.style.maxHeight = "none"));
 await ui
   .locator("body")
   .screenshot({ path: "public/extension-screenshot.png" });
+await ui.evaluate(() => (document.body.style.maxHeight = ""));
 await ui
   .getByRole("button", { name: "Toggle protection for this site" })
   .click();
@@ -159,6 +202,32 @@ assert.equal(
     .getAttribute("aria-checked"),
   "false",
 );
+await ui.getByRole("switch", { name: "Privacy Guard", exact: true }).click();
+assert.equal(
+  await ui
+    .getByRole("switch", { name: "Privacy Guard", exact: true })
+    .getAttribute("aria-checked"),
+  "true",
+);
+// Both count categories must ignore allow/dynamic rules.
+await ui.evaluate(() => {
+  chrome.declarativeNetRequest.getMatchedRules = async () => ({
+    rulesMatchedInfo: [
+      { rule: { rulesetId: "ads", ruleId: 1 } },
+      { rule: { rulesetId: "trackers", ruleId: 1 } },
+      { rule: { rulesetId: "_dynamic", ruleId: 1 } },
+    ],
+  });
+});
+await ui.getByRole("button", { name: "Refresh counters" }).click();
+await ui.waitForFunction(
+  () =>
+    document.querySelector("#blocked").textContent === "1" &&
+    document.querySelector("#tracked").textContent === "1",
+);
+assert.equal(await ui.locator("#blocked").textContent(), "1");
+assert.equal(await ui.locator("#tracked").textContent(), "1");
+assert.deepEqual(errors, []);
 await browser.close();
 console.log(
   "Website browser checks passed: themes, demo, modal, downloads, privacy, FAQ, mobile, no runtime errors.",
@@ -267,6 +336,40 @@ try {
     () => getComputedStyle(document.querySelector("ins")).display === "none",
   );
   assert.ok(await fixture.locator("#content").isVisible());
+  await fixture.waitForTimeout(1000);
+  const before =
+    (await worker.evaluate(() => chrome.storage.local.get("hiddenTotal")))
+      .hiddenTotal || 0;
+  await fixture.evaluate(() => {
+    const banner = document.createElement("div");
+    banner.className = "ad-banner";
+    banner.id = "dynamic-banner";
+    banner.textContent = "Dynamic ad";
+    document.body.append(banner);
+  });
+  await fixture.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector("#dynamic-banner")).display ===
+      "none",
+  );
+  await options.waitForFunction(
+    async (previous) =>
+      (await chrome.storage.local.get("hiddenTotal")).hiddenTotal ===
+      previous + 1,
+    before,
+  );
+  await fixture.evaluate(() => {
+    const el = document.querySelector("#dynamic-banner");
+    el.remove();
+    document.body.append(el);
+  });
+  await fixture.waitForTimeout(1100);
+  assert.equal(
+    (await worker.evaluate(() => chrome.storage.local.get("hiddenTotal")))
+      .hiddenTotal,
+    before + 1,
+  );
+
   const failure = fixture.waitForEvent("requestfailed", (r) =>
     r.url().includes("/hush-ad-fixture"),
   );
@@ -306,4 +409,144 @@ try {
 } finally {
   await context.close();
   await new Promise((resolve) => fixtureServer.close(resolve));
+}
+
+// Permission declarations differ only in this test fixture: optional privileges
+// are pregranted so headless CI can test browser enforcement without clicking
+// a browser-chrome permission prompt. Shipping manifest remains opt-in.
+const guardDir = path.resolve(".cache/guard-extension");
+fs.rmSync(guardDir, { recursive: true, force: true });
+fs.cpSync(ext, guardDir, { recursive: true });
+const guardManifest = JSON.parse(fs.readFileSync(guardDir + "/manifest.json"));
+guardManifest.permissions.push(...guardManifest.optional_permissions);
+delete guardManifest.optional_permissions;
+fs.writeFileSync(guardDir + "/manifest.json", JSON.stringify(guardManifest));
+const guarded = await playwright.launchPersistentContext("", {
+  executablePath,
+  headless: true,
+  ignoreDefaultArgs: ["--disable-extensions"],
+  args: [
+    ...launchArgs,
+    "--disable-extensions-except=" + guardDir,
+    "--load-extension=" + guardDir,
+  ],
+});
+try {
+  const sw =
+    guarded.serviceWorkers()[0] ||
+    (await guarded.waitForEvent("serviceworker"));
+  const guardId = new URL(sw.url()).host;
+  const settingsPage = await guarded.newPage();
+  await settingsPage.goto(`chrome-extension://${guardId}/options.html`);
+  await settingsPage
+    .getByRole("switch", { name: "Privacy Guard", exact: true })
+    .click();
+  await settingsPage.waitForFunction(
+    () =>
+      document.querySelector("#privacy").getAttribute("aria-checked") ===
+      "true",
+  );
+  for (const category of [
+    "geolocation",
+    "camera",
+    "microphone",
+    "notifications",
+  ]) {
+    assert.equal(
+      await sw.evaluate(
+        async (key) =>
+          (
+            await chrome.contentSettings[key].get({
+              primaryUrl: "https://example.com",
+            })
+          ).setting,
+        category,
+      ),
+      "block",
+    );
+  }
+  assert.equal(
+    await sw.evaluate(
+      async () =>
+        (await chrome.privacy.network.webRTCIPHandlingPolicy.get({})).value,
+    ),
+    "disable_non_proxied_udp",
+  );
+  assert.equal(
+    await sw.evaluate(
+      async () =>
+        (await chrome.privacy.websites.hyperlinkAuditingEnabled.get({})).value,
+    ),
+    false,
+  );
+  const guardedPage = await guarded.newPage();
+  await guardedPage.goto("http://localhost:5173");
+  await guardedPage.waitForFunction(() => window.__hushGuardInstalled === true);
+  const denied = await guardedPage.evaluate(
+    () =>
+      new Promise((resolve) =>
+        navigator.geolocation.getCurrentPosition(
+          () => resolve("allowed"),
+          (e) => resolve(e.code),
+        ),
+      ),
+  );
+  assert.equal(denied, 1);
+  const mediaDenied = await guardedPage.evaluate(async () => {
+    try {
+      await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      return "allowed";
+    } catch (e) {
+      return e.name;
+    }
+  });
+  assert.equal(mediaDenied, "NotAllowedError");
+  assert.equal(
+    await guardedPage.evaluate(() => Notification.requestPermission()),
+    "denied",
+  );
+  await settingsPage.waitForFunction(
+    async () =>
+      ((await chrome.storage.session.get("privacyEvents")).privacyEvents || [])
+        .length >= 4,
+  );
+  await settingsPage
+    .getByRole("button", { name: "Clear permission activity" })
+    .click();
+  await settingsPage
+    .getByText("No observed permission attempts this session.")
+    .waitFor();
+  await settingsPage
+    .getByRole("switch", { name: "Privacy Guard", exact: true })
+    .click();
+  await settingsPage.waitForFunction(
+    () =>
+      document.querySelector("#privacy").getAttribute("aria-checked") ===
+      "false",
+  );
+  assert.deepEqual(
+    await sw.evaluate(() => chrome.scripting.getRegisteredContentScripts()),
+    [],
+  );
+  assert.notEqual(
+    await sw.evaluate(
+      async () =>
+        (
+          await chrome.contentSettings.geolocation.get({
+            primaryUrl: "https://example.com",
+          })
+        ).setting,
+    ),
+    "block",
+  );
+  await guardedPage.reload();
+  assert.equal(
+    await guardedPage.evaluate(() => window.__hushGuardInstalled),
+    undefined,
+  );
+  console.log(
+    "Native Privacy Guard verified: four blocked permission categories, WebRTC policy, link auditing, local attempt signals, clear, disable and script cleanup.",
+  );
+} finally {
+  await guarded.close();
 }

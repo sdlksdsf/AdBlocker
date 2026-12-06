@@ -25,3 +25,8 @@ Hush is an independent project, not affiliated with browser vendors, EasyList, A
 - fflate — MIT, Arjun Barrett (packaging tooling).
 
 The Hush wordmark, icon, interface, CSS sphere, and CSS illustrations are original project assets. Browser names are trademarks of their respective owners. Monochrome browser symbols are illustrative, not endorsements.
+
+## Version 0.2 identity refresh
+
+- The new Hush h-monogram is an AI-generated original asset, refined into transparent browser icons with `scripts/brand-icons.py`. The generation source is retained in `public/brand/`.
+- Recognizable browser-vendor SVG artwork is distributed by the `@browser-logos/chrome`, `@browser-logos/edge`, `@browser-logos/brave`, and `@browser-logos/opera` npm packages from https://github.com/alrra/browser-logos. Browser identities remain trademarks/artwork of their respective owners; they identify compatibility, not endorsement. Hush does not claim to have designed these third-party marks.

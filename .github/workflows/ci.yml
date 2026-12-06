@@ -14,8 +14,8 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v5
         with:
-          name: hush-0.1.0
-          path: public/downloads/hush-0.1.0.zip
+          name: hush-0.2.0
+          path: public/downloads/hush-0.2.0.zip
 
   browser:
     runs-on: ubuntu-latest

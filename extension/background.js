@@ -1,3 +1,4 @@
+import { applyGuard, guardGranted } from "./privacy.js";
 import {
   defaults,
   validateSettings,
@@ -35,6 +36,8 @@ async function apply(s) {
 }
 async function initialize() {
   const s = await settings();
+  if (s.privacy && !(await guardGranted())) s.privacy = false;
+  await applyGuard(s.privacy);
   await apply(s);
   await chrome.storage.local.set({ settings: s });
 }
@@ -58,6 +61,9 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       return {
         active: s.enabled && !isExcepted(host, s.exceptions),
         cosmetic: s.cosmetic,
+        youtube: s.youtube,
+        privacy: s.privacy,
+        privacyNotices: s.privacyNotices,
       };
     })();
   } else if (internal && msg?.type === "get-settings") task = settings();
@@ -66,13 +72,67 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       const old = await settings();
       const next = validateSettings({ ...old, ...msg.patch });
       try {
+        if (next.privacy !== old.privacy) await applyGuard(next.privacy);
         await apply(next);
         await chrome.storage.local.set({ settings: next });
       } catch (error) {
+        if (next.privacy !== old.privacy)
+          await applyGuard(old.privacy).catch(console.error);
         await apply(old);
         throw error;
       }
       return next;
+    });
+  else if (internal && msg?.type === "get-privacy-events")
+    task = chrome.storage.session
+      .get("privacyEvents")
+      .then((r) => r.privacyEvents || []);
+  else if (internal && msg?.type === "clear-privacy-events")
+    task = exclusive(() => chrome.storage.session.set({ privacyEvents: [] }));
+  else if (
+    msg?.type === "permission-attempt" &&
+    sender.tab &&
+    ["geolocation", "camera", "microphone", "notifications"].includes(msg.kind)
+  )
+    task = exclusive(async () => {
+      const s = await settings();
+      if (!s.privacy) return;
+      let host;
+      try {
+        host = new URL(sender.url).hostname;
+      } catch {
+        return;
+      }
+      if (!host) return;
+      const { privacyEvents = [] } =
+        await chrome.storage.session.get("privacyEvents");
+      const now = Date.now();
+      if (
+        privacyEvents.some(
+          (e) =>
+            e.tabId === sender.tab.id &&
+            e.host === host &&
+            e.kind === msg.kind &&
+            now - e.time < 5000,
+        )
+      )
+        return;
+      const entry = { host, kind: msg.kind, time: now, tabId: sender.tab.id };
+      await chrome.storage.session.set({
+        privacyEvents: [entry, ...privacyEvents].slice(0, 100),
+      });
+      await chrome.action.setTitle({
+        tabId: sender.tab.id,
+        title: `Hush · Privacy Guard: ${msg.kind} attempt observed on ${host}`,
+      });
+      if (s.privacyNotices)
+        chrome.tabs
+          .sendMessage(
+            sender.tab.id,
+            { type: "privacy-notice", kind: msg.kind, host },
+            { frameId: 0 },
+          )
+          .catch(() => {});
     });
   else if (internal && msg?.type === "reset-stats")
     task = exclusive(() => chrome.storage.local.set({ hiddenTotal: 0 }));
@@ -100,3 +160,14 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   );
   return true;
 });
+
+// Revoking optional permission must never leave the UI claiming active protection.
+chrome.permissions.onRemoved.addListener(() =>
+  exclusive(async () => {
+    const s = await settings();
+    if (s.privacy && !(await guardGranted())) {
+      await applyGuard(false).catch(() => {});
+      await chrome.storage.local.set({ settings: { ...s, privacy: false } });
+    }
+  }).catch(console.error),
+);

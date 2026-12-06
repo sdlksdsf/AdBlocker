@@ -1,4 +1,5 @@
 import { send, $, theme, switchState, showError } from "./ui.js";
+import { guardPermissions } from "./privacy.js";
 import { isExcepted } from "./core.js";
 let s,
   tab,
@@ -15,13 +16,18 @@ function render() {
   $("status").textContent = !supported
     ? "Not available on this page"
     : !s.enabled
-      ? "All protection is paused"
+      ? "Ad blocking is paused"
       : active
         ? "Protection is on"
         : "Protection is paused on this site";
   $("protection").classList.toggle("paused", !active);
   switchState("site-toggle", active);
   switchState("trackers", s.trackers);
+  switchState("privacy", s.privacy);
+  $("privacy").disabled = busy;
+  $("guard-status").textContent = s.privacy
+    ? "Permission blocking on · all regular tabs"
+    : "Optional permission protection";
   $("power").disabled = $("site-toggle").disabled =
     !supported || !s.enabled || busy;
   $("trackers").disabled = busy;
@@ -78,32 +84,76 @@ async function init() {
     render();
     const { hiddenTotal = 0 } = await chrome.storage.local.get("hiddenTotal");
     $("hidden").textContent = hiddenTotal.toLocaleString();
-    if (supported) {
-      try {
-        const result = await chrome.declarativeNetRequest.getMatchedRules({
-          tabId: tab.id,
-        });
-        const [{ default: ads }, { default: trackers }] = await Promise.all([
-          import("./rules-index.js"),
-          import("./rules-index-trackers.js"),
-        ]);
-        const count = result.rulesMatchedInfo.filter((m) =>
-          (m.rule.rulesetId === "ads"
-            ? ads
-            : m.rule.rulesetId === "trackers"
-              ? trackers
-              : []
-          ).includes(m.rule.ruleId),
-        ).length;
-        $("blocked").textContent = count.toLocaleString();
-      } catch {
-        $("blocked").textContent = "—";
-        $("blocked").title =
-          "Match feedback unavailable; see native toolbar badge.";
-      }
-    }
+    if (supported) await refreshStats();
+    await privacyActivity();
   } catch (e) {
     showError(e);
   }
 }
+async function refreshStats() {
+  $("refresh-stats").disabled = true;
+  try {
+    const result = await chrome.declarativeNetRequest.getMatchedRules({
+      tabId: tab.id,
+    });
+    const [{ default: ads }, { default: trackers }] = await Promise.all([
+      import("./rules-index.js"),
+      import("./rules-index-trackers.js"),
+    ]);
+    const a = new Set(ads),
+      t = new Set(trackers);
+    $("blocked").textContent = result.rulesMatchedInfo
+      .filter((m) => m.rule.rulesetId === "ads" && a.has(m.rule.ruleId))
+      .length.toLocaleString();
+    $("tracked").textContent = result.rulesMatchedInfo
+      .filter((m) => m.rule.rulesetId === "trackers" && t.has(m.rule.ruleId))
+      .length.toLocaleString();
+  } catch {
+    $("blocked").textContent = $("tracked").textContent = "—";
+    $("blocked").title = $("tracked").title =
+      "Browser feedback unavailable. Use the native toolbar counter.";
+  } finally {
+    $("refresh-stats").disabled = false;
+  }
+}
+async function privacyActivity() {
+  try {
+    const events = await send("get-privacy-events");
+    const recent = events.find((e) => e.tabId === tab?.id);
+    $("last-attempt").textContent = recent
+      ? `Observed ${recent.kind} attempt · ${new Date(recent.time).toLocaleTimeString()}`
+      : s?.privacy
+        ? "No recent observed requests for this tab."
+        : "";
+  } catch {}
+}
+$("privacy").onclick = async () => {
+  if (busy || !s) return;
+  try {
+    if (
+      !s.privacy &&
+      !(await chrome.permissions.request({ permissions: guardPermissions }))
+    )
+      throw new Error(
+        "Privacy Guard was not enabled. Permission was declined.",
+      );
+    await change({ privacy: !s.privacy });
+    await privacyActivity();
+  } catch (e) {
+    showError(e);
+  }
+};
+$("privacy-activity").onclick = () => chrome.runtime.openOptionsPage();
+$("refresh-stats").onclick = () => supported && refreshStats();
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.hiddenTotal)
+    $("hidden").textContent = (
+      changes.hiddenTotal.newValue || 0
+    ).toLocaleString();
+  if (area === "local" && changes.settings) {
+    s = { ...s, ...changes.settings.newValue };
+    render();
+  }
+  if (area === "session" && changes.privacyEvents) privacyActivity();
+});
 init();

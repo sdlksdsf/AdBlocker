@@ -7,7 +7,42 @@ let listener,
   rules = [],
   enabled = ["ads", "trackers"],
   failNext = false;
+let granted = false,
+  registered = [],
+  settingsCalls = [];
+const privacySetting = {
+  get: async () => ({ levelOfControl: "controllable_by_this_extension" }),
+  set: async () => {},
+  clear: async () => {},
+};
 globalThis.chrome = {
+  privacy: {
+    network: { webRTCIPHandlingPolicy: privacySetting },
+    websites: { hyperlinkAuditingEnabled: privacySetting },
+  },
+  permissions: {
+    contains: async () => granted,
+    onRemoved: { addListener: () => {} },
+  },
+  scripting: {
+    getRegisteredContentScripts: async () => registered,
+    registerContentScripts: async (scripts) => {
+      registered = scripts;
+    },
+    unregisterContentScripts: async () => {
+      registered = [];
+    },
+  },
+  contentSettings: Object.fromEntries(
+    ["geolocation", "camera", "microphone", "notifications"].map((k) => [
+      k,
+      {
+        set: async (v) => settingsCalls.push([k, "set", v]),
+        clear: async (v) => settingsCalls.push([k, "clear", v]),
+      },
+    ]),
+  ),
+  tabs: { sendMessage: async () => {} },
   runtime: {
     id: "test-extension",
     getURL: (p) => "chrome-extension://test-extension/" + p,
@@ -16,6 +51,10 @@ globalThis.chrome = {
     onMessage: { addListener: (f) => (listener = f) },
   },
   storage: {
+    session: {
+      get: async (key) => ({ [key]: store[key] }),
+      set: async (obj) => Object.assign(store, obj),
+    },
     local: {
       get: async (key) =>
         typeof key === "string" ? { [key]: store[key] } : { ...store },
@@ -38,7 +77,7 @@ globalThis.chrome = {
     },
     setExtensionActionOptions: async () => {},
   },
-  action: { setBadgeBackgroundColor: async () => {} },
+  action: { setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
 };
 await import("../extension/background.js");
 const internal = {
@@ -109,4 +148,31 @@ test("cosmetic statistics respect protection and can be reset", async () => {
   assert.equal(store.hiddenTotal, 4);
   await message({ type: "reset-stats" });
   assert.equal(store.hiddenTotal, 0);
+});
+
+test("Privacy Guard requires optional permission, blocks four categories, and cleanly disables", async () => {
+  let r = await message({ type: "save-settings", patch: { privacy: true } });
+  assert.equal(r.ok, false);
+  assert.equal(store.settings.privacy, false);
+  granted = true;
+  r = await message({ type: "save-settings", patch: { privacy: true } });
+  assert.ok(r.ok);
+  assert.equal(registered[0].world, "MAIN");
+  assert.equal(settingsCalls.filter((c) => c[1] === "set").length, 4);
+  const sender = {
+    id: "test-extension",
+    url: "https://camera.test/path?secret=1",
+    tab: { id: 9, url: "https://camera.test" },
+  };
+  await message({ type: "permission-attempt", kind: "camera" }, sender);
+  await message({ type: "permission-attempt", kind: "camera" }, sender);
+  assert.equal(store.privacyEvents.length, 1);
+  assert.equal(store.privacyEvents[0].host, "camera.test");
+  assert.ok(!JSON.stringify(store.privacyEvents).includes("secret"));
+  await message({ type: "clear-privacy-events" });
+  assert.deepEqual(store.privacyEvents, []);
+  r = await message({ type: "save-settings", patch: { privacy: false } });
+  assert.ok(r.ok);
+  assert.deepEqual(registered, []);
+  assert.equal(settingsCalls.filter((c) => c[1] === "clear").length, 4);
 });

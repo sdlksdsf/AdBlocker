@@ -15,7 +15,7 @@ for (const name of ["LICENSE", "THIRD_PARTY_NOTICES.md", "PRIVACY.md"])
   files[name] = new Uint8Array(fs.readFileSync(name));
 fs.mkdirSync("public/downloads", { recursive: true });
 fs.writeFileSync(
-  "public/downloads/hush-0.1.0.zip",
+  "public/downloads/hush-0.2.0.zip",
   zipSync(files, { level: 9 }),
 );
-console.log("Packaged Hush 0.1.0:", Object.keys(files).length, "files");
+console.log("Packaged Hush 0.2.0:", Object.keys(files).length, "files");

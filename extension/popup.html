@@ -38,10 +38,15 @@
       <div class="status" id="status">Loading protection…</div>
     </div>
     <div class="stats">
-      <div>
-        <strong id="blocked">—</strong><span>Recent network blocks¹</span>
-      </div>
-      <div><strong id="hidden">0</strong><span>Ad elements hidden²</span></div>
+      <div><strong id="blocked">—</strong><span>Ad-rule matches¹</span></div>
+      <div><strong id="tracked">—</strong><span>Tracker matches¹</span></div>
+      <div><strong id="hidden">0</strong><span>Containers hidden²</span></div>
+    </div>
+    <div class="stat-context">
+      <span>Recent tab matches · lifetime containers</span
+      ><button id="refresh-stats" aria-label="Refresh counters">
+        ↻ Refresh
+      </button>
     </div>
     <div class="row">
       <span>Block ads on this site</span
@@ -64,21 +69,48 @@
         aria-label="Block known trackers"
       ></button>
     </div>
+    <div class="privacy-card">
+      <div class="row">
+        <div>
+          Privacy Guard<small id="guard-status"
+            >Optional permission protection</small
+          >
+        </div>
+        <button
+          class="switch"
+          id="privacy"
+          role="switch"
+          aria-checked="false"
+          aria-label="Privacy Guard"
+        ></button>
+      </div>
+      <p class="notice">
+        Block location, camera, microphone & notification access. Not an IP
+        shield or anonymity tool.
+      </p>
+      <button id="privacy-activity" class="activity-link">
+        View recent permission activity →
+      </button>
+      <p id="last-attempt" class="notice" aria-live="polite"></p>
+    </div>
     <button class="reload" id="reload">Reload this page</button>
     <div id="error" class="error" role="alert"></div>
     <details>
       <summary>About these counters</summary>
       <p>
-        ¹ Block-rule matches for this tab retained by the browser, queried when
-        you open Hush. The toolbar badge is the browser’s native action count.
-        Some browsers restrict match feedback.<br />² Ad containers found on
-        page load across visits, stored locally. This is not a lifetime
-        network-request count; dynamically inserted containers are hidden by CSS
-        but not counted.
+        ¹ Separate counts of ad and tracker block rules retained by the browser
+        for this tab, refreshed when opened or on demand. They can include
+        earlier visits in this tab and are not a count of unique visible ads. A
+        dash means the browser did not provide data; it is not zero. The toolbar
+        uses the browser’s native action counter.<br />² Containers hidden
+        across visits, including dynamic banners, counted once per element per
+        page lifetime. This is separate from network matches; these numbers must
+        not be added together. YouTube skipped ads are not reported as blocked
+        network requests.
       </p>
     </details>
     <footer class="foot">
-      <span>⌑ Your activity stays on your device.</span><span>v0.1.0</span>
+      <span>⌑ Your activity stays on your device.</span><span>v0.2.0</span>
     </footer>
     <script type="module" src="popup.js"></script>
   </body>

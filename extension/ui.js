@@ -16,3 +16,12 @@ export function switchState(id, on) {
 export function showError(e) {
   $("error").textContent = e.message || String(e);
 }
+
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("button,a,summary");
+  if (!target || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  target.animate([{ scale: 1 }, { scale: 0.96 }, { scale: 1 }], {
+    duration: 220,
+    easing: "cubic-bezier(.2,.8,.2,1)",
+  });
+});

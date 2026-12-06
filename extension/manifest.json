@@ -1,16 +1,73 @@
 {
   "manifest_version": 3,
-  "name": "Hush — A quieter browser",
-  "version": "0.1.0",
+  "name": "Hush \u2014 A quieter browser",
+  "version": "0.2.0",
   "minimum_chrome_version": "121",
   "description": "Free, open-source ad and tracker blocking. Native filtering, per-site controls, and no telemetry.",
-  "permissions": ["declarativeNetRequest", "storage", "activeTab"],
-  "host_permissions": ["http://*/*", "https://*/*"],
-  "background": {"service_worker": "background.js", "type": "module"},
-  "action": {"default_popup": "popup.html", "default_title": "Hush", "default_icon": {"16":"icons/16.png","32":"icons/32.png"}},
-  "icons": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
-  "options_ui": {"page": "options.html", "open_in_tab": true},
-  "declarative_net_request": {"rule_resources": [{"id":"ads","enabled":true,"path":"rules/easylist.json"},{"id":"trackers","enabled":true,"path":"rules/easyprivacy.json"}]},
-  "content_scripts": [{"matches":["http://*/*","https://*/*"],"js":["content.js"],"run_at":"document_idle","all_frames":true}],
-  "content_security_policy": {"extension_pages":"script-src 'self'; object-src 'none'"}
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Hush",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "rules/easylist.json"
+      },
+      {
+        "id": "trackers",
+        "enabled": true,
+        "path": "rules/easyprivacy.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  },
+  "optional_permissions": [
+    "contentSettings",
+    "scripting",
+    "privacy"
+  ]
 }

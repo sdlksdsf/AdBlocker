@@ -27,6 +27,52 @@ import {
   Minus,
 } from "lucide-react";
 import "./style.css";
+function usePageMotion() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const elements = [
+      ...document.querySelectorAll(
+        ".section-heading, .feature-card, .center-heading, .steps article, .privacy-copy, .privacy-emblem, .faq-section > div, .final-cta",
+      ),
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -35px 0px" },
+    );
+    elements.forEach((el, i) => {
+      el.classList.add("reveal");
+      el.style.setProperty(
+        "--reveal-delay",
+        `${el.classList.contains("feature-card") ? (i % 3) * 60 : 0}ms`,
+      );
+      observer.observe(el);
+    });
+    const activate = (e) => {
+      const el = e.target.closest("button,a,summary");
+      if (!el) return;
+      el.getAnimations()
+        .filter((a) => a.id === "press")
+        .forEach((a) => a.cancel());
+      const a = el.animate([{ scale: 1 }, { scale: 0.96 }, { scale: 1 }], {
+        duration: 230,
+        easing: "cubic-bezier(.2,.8,.2,1)",
+      });
+      a.id = "press";
+    };
+    document.addEventListener("click", activate);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("click", activate);
+    };
+  }, []);
+}
 function Github({ size = 18 }) {
   return (
     <svg
@@ -48,36 +94,31 @@ const repo = rootRepo + "/tree/arena/a79b75b3-adblocker";
 function Logo() {
   return (
     <a className="brand" href="#" aria-label="Hush home">
-      <img src="/favicon.svg" alt="" />
-      hush<span>®</span>
+      <img src="/brand/hush-mark.png" alt="" />
+      hush
     </a>
   );
 }
 function BrowserIcon({ name }) {
   return (
-    <span className={"browser-icon " + name.toLowerCase()} aria-hidden="true">
-      {name === "Chrome" ? (
-        <span className="chrome-center" />
-      ) : name === "Edge" ? (
-        "e"
-      ) : name === "Brave" ? (
-        <Shield size={21} />
-      ) : name === "Opera" ? (
-        "O"
-      ) : (
-        "◉"
-      )}
-    </span>
+    <img
+      className="browser-icon"
+      src={`/brands/${name.toLowerCase()}.svg`}
+      alt=""
+      width="28"
+      height="28"
+    />
   );
 }
 function Demo() {
   const [on, setOn] = useState(true);
   const [track, setTrack] = useState(true);
+  const [guard, setGuard] = useState(false);
   return (
     <div className={"demo " + (!on ? "paused" : "")}>
       <div className="demo-top">
         <span className="mini-brand">
-          <img src="/favicon.svg" alt="" />
+          <img src="/brand/hush-mark.png" alt="" />
           hush
         </span>
         <span className="demo-label">LIVE DEMO</span>
@@ -103,11 +144,11 @@ function Demo() {
       <div className="demo-stats">
         <div>
           <strong>{on ? "24" : "0"}</strong>
-          <span>Blocked on this page</span>
+          <span>Ad requests</span>
         </div>
         <div>
-          <strong>1,284</strong>
-          <span>Blocked so far</span>
+          <strong>{track ? "8" : "0"}</strong>
+          <span>Tracker requests</span>
         </div>
       </div>
       <div className="demo-row">
@@ -136,13 +177,27 @@ function Demo() {
           onClick={() => setTrack(!track)}
         />
       </div>
+      <div className="demo-row">
+        <span>
+          <Lock size={16} />
+          Privacy Guard
+        </span>
+        <button
+          className={"switch " + (guard ? "on" : "")}
+          role="switch"
+          aria-checked={guard}
+          aria-label="Demo Privacy Guard"
+          onClick={() => setGuard(!guard)}
+        />
+      </div>
       <div className="demo-foot">
-        <Lock size={11} /> Your activity stays on your device.<span>v0.1</span>
+        <Lock size={11} /> Your activity stays on your device.<span>v0.2</span>
       </div>
     </div>
   );
 }
 function App() {
+  usePageMotion();
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem("hush-theme") || "dark";
@@ -164,12 +219,26 @@ function App() {
     if (modal) dialog.current?.showModal();
     else dialog.current?.close();
   }, [modal]);
+  const closeModal = () => {
+    if (
+      !dialog.current ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setModal(null);
+      return;
+    }
+    dialog.current.classList.add("closing");
+    window.setTimeout(() => {
+      setModal(null);
+      dialog.current?.classList.remove("closing");
+    }, 160);
+  };
   const download = () => setModal("download");
   return (
     <>
       <div className="announcement">
         <span className="new-tag">HELLO, HUSH</span>
-        <span>A small extension. A welcome change.</span>
+        <span>Hush 0.2 · More control. Less noise.</span>
         <a href="#how-it-works">
           Meet your new ad blocker <ArrowRight size={13} />
         </a>
@@ -425,7 +494,7 @@ function App() {
               </div>
               <h3>Private. Not personal.</h3>
               <p>
-                No analytics in the extension. No browsing history collected.
+                No analytics in the extension. No browsing activity sent to us.
                 Your settings stay right on your device.
               </p>
               <div className="privacy-visual">
@@ -523,7 +592,7 @@ function App() {
             </p>
             <div className="privacy-points">
               <span>
-                <Check size={15} /> No browsing history collected
+                <Check size={15} /> No browsing activity sent to us
               </span>
               <span>
                 <Check size={15} /> No paid “acceptable ads”
@@ -566,7 +635,7 @@ function App() {
               ],
               [
                 "Will it block every ad?",
-                "No blocker can promise that. Hush uses EasyList and EasyPrivacy network rules plus conservative cosmetic filtering. First-party ads, video ads, and anti-adblock walls can still appear. We do not promise undetectability or bypass paywalls.",
+                "No blocker can promise that. Hush uses EasyList and EasyPrivacy network rules plus dynamic cosmetic filtering. YouTube Assist hides known sponsored containers and presses available skip buttons; it does not remove all in-stream ads. First-party ads, video ads, and anti-adblock walls can still appear. We do not promise undetectability or bypass paywalls.",
               ],
               [
                 "Can I allow ads on a specific website?",
@@ -574,7 +643,7 @@ function App() {
               ],
               [
                 "Does Hush slow down my browser?",
-                "Network filtering runs in the browser’s native engine, not a JavaScript request loop. Cosmetic filtering uses a small stylesheet with no continuous DOM scanning. Actual resource use varies by browser and site; we do not claim zero overhead.",
+                "Network filtering runs in the browser’s native engine, not a JavaScript request loop. Cosmetic filtering uses CSS and batched checks of changed elements, rather than repeated full-page scans. Actual resource use varies by browser and site; we do not claim zero overhead.",
               ],
               [
                 "How do I install and update it?",
@@ -635,15 +704,18 @@ function App() {
       </footer>
       <dialog
         ref={dialog}
-        onCancel={() => setModal(null)}
+        onCancel={(e) => {
+          e.preventDefault();
+          closeModal();
+        }}
         onClick={(e) => {
-          if (e.target === dialog.current) setModal(null);
+          if (e.target === dialog.current) closeModal();
         }}
       >
         <button
           className="close"
           aria-label="Close dialog"
-          onClick={() => setModal(null)}
+          onClick={closeModal}
         >
           <X size={22} />
         </button>
@@ -651,7 +723,7 @@ function App() {
           <>
             <div className="eyebrow">WELCOME TO A QUIETER BROWSER</div>
             <h2>Get Hush.</h2>
-            <p>Version 0.1.0 · Free, open-source early release</p>
+            <p>Version 0.2.0 · Free, open-source early release</p>
             <div className="browser-tabs">
               {["Chrome", "Edge", "Brave", "Opera"].map((n) => (
                 <button
@@ -695,7 +767,7 @@ function App() {
             </ol>
             <a
               className="button primary download-button"
-              href="/downloads/hush-0.1.0.zip"
+              href="/downloads/hush-0.2.0.zip"
               download
             >
               <Download size={17} /> Download Hush .zip <ArrowDownIcon />
@@ -733,7 +805,7 @@ function App() {
           <>
             <div className="eyebrow">NOTHING TO HIDE</div>
             <h2>Privacy policy</h2>
-            <p>Effective December 6, 2026 · Hush 0.1.0</p>
+            <p>Effective December 6, 2026 · Hush 0.2.0</p>
             <h3>The extension</h3>
             <p>
               Hush does not send browsing activity, page contents, URLs, or
@@ -741,14 +813,34 @@ function App() {
               analytics, or telemetry. It makes no remote filter-update
               requests; filter lists ship with each release.
             </p>
+            <h3>Optional Privacy Guard</h3>
+            <p>
+              When enabled, Hush requests browser permission to block location,
+              camera, microphone and notification access on regular-profile
+              websites, including previously granted access. This applies
+              independently of ad-blocking exceptions. Turning it off removes
+              Hush’s permission rules; reload open tabs to remove its API
+              guards. Existing camera or microphone streams may need to be
+              stopped by closing the page.
+            </p>
+            <p>
+              The optional activity log stores up to 100 recent page-reported
+              permission attempts in memory for this browser session, with a
+              hostname and timestamp. Page scripts can evade or imitate these
+              reports. They are not a complete security audit. No location
+              coordinates, media, or full URLs are stored. Clear the log in
+              Settings. Hush does not hide your IP address, prevent all
+              fingerprinting, or provide anonymity.
+            </p>
             <h3>What stays on your device</h3>
             <p>
               Browser local storage holds your site exceptions, protection
-              preferences, and a count of cosmetically hidden elements. The
-              browser also displays a native count of matched blocking rules on
-              the toolbar. Local data is not synchronized by Hush. Reset
-              counters in Settings; remove exceptions there or uninstall Hush to
-              remove its stored data.
+              preferences, and a count of cosmetically hidden elements
+              (including dynamically added containers). The browser also
+              displays a native count of matched blocking rules on the toolbar.
+              Local data is not synchronized by Hush. Reset counters in
+              Settings; remove exceptions there or uninstall Hush to remove its
+              stored data.
             </p>
             <h3>Permissions, explained</h3>
             <p>

@@ -11,15 +11,15 @@
 
 ---
 
-> **Release status:** 0.1.0 is an unpacked early release, not a browser-store listing. The website is a working download and installation portal. Automated native Chromium integration passes in GitHub CI; individual browser/OS QA and store review remain release gates. See [testing](#testing). No claims of universal ad blocking, undetectability, or zero resource use.
+> **Release status:** 0.2.0 is an unpacked early release, not a browser-store listing. The website is a working download and installation portal. Automated native Chromium integration passes in GitHub CI; individual browser/OS QA and store review remain release gates. See [testing](#testing). No claims of universal ad blocking, undetectability, or zero resource use.
 
 ## Features
 
 - **Native network filtering** — 13,032 bundled EasyList / EasyPrivacy block and allow rules, processed by `declarativeNetRequest`.
 - **Per-site control** — pause any hostname and its subdomains, or pause protection globally.
 - **Independent tracker filtering** — enable or disable the EasyPrivacy ruleset.
-- **Conservative cosmetic filtering** — a small stylesheet hides common ad containers, without polling or ongoing DOM scans.
-- **Transparent statistics** — native toolbar action counts, recent per-tab block matches when the browser allows access, and a separately labeled local cosmetic count.
+- **Conservative cosmetic filtering** — CSS hides common ad containers, with bounded, mutation-driven checks for dynamically inserted banners and deduplicated counts.
+- **Transparent statistics** — native toolbar action counts, recent per-tab block matches when the browser allows access, and a separately labeled local cosmetic count. Optional Privacy Guard events stay in session memory.
 - **Local-only preferences** — dark/light appearance, import/export, site exceptions, and counter reset. No sync, accounts, advertising SDKs, or telemetry.
 - **Small runtime** — no extension framework, third-party runtime scripts, persistent background page, or remote filtering service.
 - **A complete companion site** — responsive dark/light design, interactive demo, actual popup-interface capture, downloadable ZIP, installation guide, FAQ, and privacy policy.
@@ -39,9 +39,13 @@ The capture above uses the actual popup HTML/CSS with deterministic example-site
 <img src="docs/website-light.png" width="850" alt="Hush website in light mode" />
 </details>
 
+## New in 0.2
+
+Larger typography, neutral-black/light themes, reduced-motion-aware interaction and scroll animations, dynamic banner counting, YouTube skip-button assistance, and optional Privacy Guard with local permission-attempt activity. **Not a VPN, anonymity tool, or guaranteed YouTube ad blocker.** Read [release details and limitations](docs/RELEASE_0.2.md).
+
 ## Install
 
-1. Download `hush-0.1.0.zip` from the website, or build it with `npm ci && npm run build`.
+1. Download `hush-0.2.0.zip` from the website, or build it with `npm ci && npm run build`.
 2. Extract the archive into a permanent folder. Alternatively, load the repository's `extension/` directory directly.
 3. Open your browser's extensions page:
    - Chrome: `chrome://extensions`
@@ -71,7 +75,7 @@ There is no native desktop installer or Android APK. Hush is a browser extension
 
 The browser evaluates static network lists without waking a JavaScript request handler. Site exceptions use higher-priority dynamic `allowAllRequests` rules. The service worker wakes for installation, settings changes, and small content-script messages, then becomes idle.
 
-A content script installs conservative cosmetic CSS after reading protection preferences. It counts matching containers once at page load, including across frames; CSS can hide later matching elements without scanning. Cosmetic totals therefore **do not equal lifetime network blocks** and do not count later insertions. Pausing removes this stylesheet. Network preference changes need a page reload.
+A content script installs conservative cosmetic CSS after reading protection preferences. It checks added or changed elements in bounded batches, counting each matching container once per document lifetime, including across frames. Cosmetic totals **do not equal lifetime network blocks** and must not be summed with network matches. Pausing removes this stylesheet. Network preference changes need a page reload.
 
 The popup requests recent browser-retained matches for the active tab via `activeTab`. It filters out allow rules when calculating recent blocks. If the browser refuses feedback, it displays a dash rather than inventing a number; the native toolbar badge remains available. Counts are not transmitted.
 
@@ -149,6 +153,6 @@ Bug reports, compatibility testing, accessibility improvements, and careful filt
 
 ## Credits & license
 
-Hush is GPL-3.0-or-later. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Network lists are derived from uBlock Origin Lite's compiled EasyList and EasyPrivacy rules. The original UI uses self-hosted DM Sans and Lucide icons.
+Hush is GPL-3.0-or-later. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Network lists are derived from uBlock Origin Lite's compiled EasyList and EasyPrivacy rules. The UI uses self-hosted DM Sans and Lucide icons.
 
 Independent project. No browser-vendor affiliation. Provided without warranty.
