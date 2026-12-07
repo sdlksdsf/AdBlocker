@@ -176,3 +176,33 @@ test("Privacy Guard requires optional permission, blocks four categories, and cl
   assert.deepEqual(registered, []);
   assert.equal(settingsCalls.filter((c) => c[1] === "clear").length, 4);
 });
+
+test("privileged messages reject foreign IDs, unknown extension pages and child frames", async () => {
+  for (const sender of [
+    { ...internal, id: "foreign-extension" },
+    { ...internal, url: "chrome-extension://test-extension/unknown.html" },
+    { ...internal, url: internal.url + ".evil" },
+    { ...internal, frameId: 1 },
+    { ...internal, url: "https://evil.test" },
+  ]) {
+    for (const type of [
+      "get-settings",
+      "save-settings",
+      "reset-stats",
+      "get-privacy-events",
+      "clear-privacy-events",
+    ])
+      assert.equal(
+        await message({ type, patch: { enabled: false } }, sender),
+        undefined,
+      );
+  }
+});
+test("malformed messages and settings patches cannot mutate state", async () => {
+  const before = JSON.stringify(store);
+  for (const msg of [null, [], "save-settings", { type: "unknown" }])
+    assert.equal(await message(msg), undefined);
+  for (const patch of [null, [], "bad"])
+    assert.equal((await message({ type: "save-settings", patch })).ok, false);
+  assert.equal(JSON.stringify(store), before);
+});

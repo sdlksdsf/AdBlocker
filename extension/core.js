@@ -12,12 +12,14 @@ export function hostname(input) {
   if (typeof input !== "string" || input.length > 253)
     throw new Error("Enter a valid hostname.");
   const raw = input.trim().toLowerCase();
-  if (!raw || /[\s/@?#:*]/.test(raw))
+  if (!raw || /[\s\\/%@?#:*]/.test(raw))
     throw new Error(
       "Use a hostname only, like example.com (no path or protocol).",
     );
   const host = new URL("https://" + raw).hostname.replace(/\.$/, "");
   if (
+    host.length > 253 ||
+    host.split(".").some((label) => label.length > 63) ||
     !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(
       host,
     )
@@ -52,6 +54,8 @@ export function exceptionRules(settings) {
   }));
 }
 export function validateSettings(s) {
+  if (!s || typeof s !== "object" || Array.isArray(s))
+    throw new Error("Settings must be an object.");
   const result = { ...defaults };
   for (const key of ["enabled", "trackers", "cosmetic"]) {
     if (typeof s[key] !== "boolean") throw new Error("Invalid " + key);

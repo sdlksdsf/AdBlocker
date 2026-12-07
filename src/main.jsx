@@ -725,7 +725,7 @@ function App() {
           <>
             <div className="eyebrow">WELCOME TO A QUIETER BROWSER</div>
             <h2>Get Hush.</h2>
-            <p>Version 0.2.0 · Free, open-source early release</p>
+            <p>Version 0.2.1 · Free, open-source early release</p>
             <div className="browser-tabs">
               {["Chrome", "Edge", "Brave", "Opera"].map((n) => (
                 <button
@@ -769,7 +769,7 @@ function App() {
             </ol>
             <a
               className="button primary download-button"
-              href="/downloads/hush-0.2.0.zip"
+              href="/downloads/hush-0.2.1.zip"
               download
             >
               <Download size={17} /> Download Hush .zip <ArrowDownIcon />
@@ -807,7 +807,7 @@ function App() {
           <>
             <div className="eyebrow">NOTHING TO HIDE</div>
             <h2>Privacy policy</h2>
-            <p>Effective December 6, 2026 · Hush 0.2.0</p>
+            <p>Effective December 6, 2026 · Hush 0.2.1</p>
             <h3>The extension</h3>
             <p>
               Hush does not send browsing activity, page contents, URLs, or

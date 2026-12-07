@@ -1,6 +1,6 @@
-# Hush privacy policy
+# Hush privacy policy for Microsoft Edge and compatible browsers
 
-Effective December 6, 2026 · version 0.2.0
+Effective December 6, 2026 · version 0.2.1
 
 ## No transmission of your browsing activity
 

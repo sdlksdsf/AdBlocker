@@ -1,18 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Hush \u2014 A quieter browser",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minimum_chrome_version": "121",
   "description": "Free, open-source ad and tracker blocking. Native filtering, per-site controls, and no telemetry.",
-  "permissions": [
-    "declarativeNetRequest",
-    "storage",
-    "activeTab"
-  ],
-  "host_permissions": [
-    "http://*/*",
-    "https://*/*"
-  ],
+  "permissions": ["declarativeNetRequest", "storage", "activeTab"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -51,23 +44,15 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "content.js"
-      ],
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
       "run_at": "document_start",
       "all_frames": true
     }
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'"
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'none'"
   },
-  "optional_permissions": [
-    "contentSettings",
-    "scripting",
-    "privacy"
-  ]
+  "optional_permissions": ["contentSettings", "scripting", "privacy"],
+  "incognito": "not_allowed"
 }

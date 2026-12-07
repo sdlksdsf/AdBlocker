@@ -81,3 +81,40 @@ test("manifest has no telemetry or persistent background permissions", () => {
   for (const r of m.declarative_net_request.rule_resources)
     assert.ok(fs.existsSync("extension/" + r.path));
 });
+
+test("hostnames reject URL normalization tricks and oversized DNS labels", () => {
+  for (const input of [
+    "example.com\\evil",
+    "%65xample.com",
+    "a".repeat(64) + ".com",
+    "foo.com\nbar",
+  ])
+    assert.throws(() => hostname(input));
+  for (const value of [null, [], false, "settings"])
+    assert.throws(() => validateSettings(value));
+});
+test("release manifest excludes externally callable surfaces and remote execution", () => {
+  const m = JSON.parse(fs.readFileSync("extension/manifest.json"));
+  assert.equal(m.externally_connectable, undefined);
+  assert.equal(m.web_accessible_resources, undefined);
+  assert.equal(m.update_url, undefined);
+  const csp = m.content_security_policy.extension_pages;
+  for (const directive of [
+    "script-src 'self'",
+    "object-src 'none'",
+    "connect-src 'none'",
+    "frame-ancestors 'none'",
+  ])
+    assert.ok(csp.includes(directive));
+  for (const name of fs
+    .readdirSync("extension")
+    .filter((x) => x.endsWith(".js"))) {
+    const code = fs.readFileSync(`extension/${name}`, "utf8");
+    assert.ok(
+      !/\beval\s*\(|new\s+Function\s*\(|\.innerHTML\s*=|\.outerHTML\s*=|document\.write\s*\(/.test(
+        code,
+      ),
+      name,
+    );
+  }
+});

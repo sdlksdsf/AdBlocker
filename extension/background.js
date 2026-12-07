@@ -49,7 +49,13 @@ chrome.runtime.onStartup.addListener(() =>
 );
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return;
-  const internal = sender.url?.startsWith(chrome.runtime.getURL(""));
+  if (!msg || typeof msg !== "object" || Array.isArray(msg)) return;
+  // Only our top-level UI documents may invoke privileged commands.
+  const internal =
+    ["popup.html", "options.html"].some(
+      (page) => sender.url === chrome.runtime.getURL(page),
+    ) &&
+    (sender.frameId === undefined || sender.frameId === 0);
   let task;
   if (msg?.type === "page-state" && sender.tab) {
     task = (async () => {
@@ -69,6 +75,12 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   } else if (internal && msg?.type === "get-settings") task = settings();
   else if (internal && msg?.type === "save-settings")
     task = exclusive(async () => {
+      if (
+        !msg.patch ||
+        typeof msg.patch !== "object" ||
+        Array.isArray(msg.patch)
+      )
+        throw new Error("Settings patch must be an object.");
       const old = await settings();
       const next = validateSettings({ ...old, ...msg.patch });
       try {
@@ -151,7 +163,14 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       } catch {}
       if (!s.enabled || !s.cosmetic || isExcepted(host, s.exceptions)) return;
       const { hiddenTotal = 0 } = await chrome.storage.local.get("hiddenTotal");
-      await chrome.storage.local.set({ hiddenTotal: hiddenTotal + msg.count });
+      await chrome.storage.local.set({
+        hiddenTotal: Math.min(
+          Number.MAX_SAFE_INTEGER,
+          (Number.isSafeInteger(hiddenTotal) && hiddenTotal >= 0
+            ? hiddenTotal
+            : 0) + msg.count,
+        ),
+      });
     });
   } else return;
   Promise.resolve(task).then(
