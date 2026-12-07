@@ -142,3 +142,16 @@ YouTube Assist is only a cosmetic/available-skip-button helper, not guaranteed i
 - Monitor support and Edge reviews. Maintain bundled filters with reviewed source changes and new store-reviewed versions, not remote executable code.
 - Increment the manifest version for every update. Upload through Partner Center; preserve the store identity for existing users.
 - Investigate any unintended privilege change, browsing data transmission or account compromise before shipping another update. Remove/disable a harmful release and notify affected users as appropriate.
+
+## 9. Verified release-candidate results
+
+- Tested source commit: `8e5612f07073c93f1ad5cc13cf44c2614ae7f330`.
+- CI: https://github.com/sdlksdsf/AdBlocker/actions/runs/47881783128 — **SUCCESS** for check/package, native Chromium, and native Microsoft Edge on Linux.
+- 17 unit/package tests passed; local npm audit reported zero known dependency vulnerabilities.
+- Native Edge tests load the extension and exercise its actual worker/UI and controlled-page filtering. Optional Guard enforcement is tested with a pregranted fixture, not the interactive prompt. This is not Windows/macOS or real YouTube certification.
+- Public privacy policy URL was fetched successfully and returned the 0.2.1 policy.
+- Final locally built extension ZIP SHA-256: `efe7fb13be7d83b6829d18d090c9845dacb899b303653dca2ba139c1d7e40df0`.
+- CI artifact downloads were blocked by this workspace's outbound host restrictions; no byte-for-byte comparison with the hosted CI artifact was performed. The local archive's deterministic rebuild test passed. CI artifacts remain available through the run page for the owner.
+- Store account, publisher name clearance, manual gates, store upload/review and public store installation are **pending**. Website production deployment was not changed by this preparation.
+
+**Decision: prepared for owner acceptance testing; not yet cleared for public submission.** Complete section 3 before pressing Publish.
