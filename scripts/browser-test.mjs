@@ -91,7 +91,10 @@ const download = await Promise.all([
   page.waitForEvent("download"),
   page.getByRole("link", { name: /Download Hush/ }).click(),
 ]);
-assert.equal(download[0].suggestedFilename(), "hush-0.2.0.zip");
+const releaseVersion = JSON.parse(
+  fs.readFileSync("extension/manifest.json"),
+).version;
+assert.equal(download[0].suggestedFilename(), `hush-${releaseVersion}.zip`);
 await page.keyboard.press("Escape");
 await page.locator("dialog").waitFor({ state: "hidden" });
 await page.getByRole("button", { name: "Privacy policy", exact: true }).click();

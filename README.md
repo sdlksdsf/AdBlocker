@@ -11,7 +11,7 @@
 
 ---
 
-> **Release status:** 0.2.0 is an unpacked early release, not a browser-store listing. The website is a working download and installation portal. Automated native Chromium integration passes in GitHub CI; individual browser/OS QA and store review remain release gates. See [testing](#testing). No claims of universal ad blocking, undetectability, or zero resource use.
+> **Release status:** 0.2.1 is an Edge submission candidate, not a browser-store listing. The website is a working download and installation portal. Automated native Chromium integration passes in GitHub CI; individual browser/OS QA and store review remain release gates. See [testing](#testing). No claims of universal ad blocking, undetectability, or zero resource use.
 
 ## Features
 
@@ -45,7 +45,7 @@ Larger typography, neutral-black/light themes, reduced-motion-aware interaction 
 
 ## Install
 
-1. Download `hush-0.2.0.zip` from the website, or build it with `npm ci && npm run build`.
+1. Download `hush-0.2.1.zip` from the website, or build it with `npm ci && npm run build`.
 2. Extract the archive into a permanent folder. Alternatively, load the repository's `extension/` directory directly.
 3. Open your browser's extensions page:
    - Chrome: `chrome://extensions`
@@ -156,3 +156,7 @@ Bug reports, compatibility testing, accessibility improvements, and careful filt
 Hush is GPL-3.0-or-later. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Network lists are derived from uBlock Origin Lite's compiled EasyList and EasyPrivacy rules. The UI uses self-hosted DM Sans and Lucide icons.
 
 Independent project. No browser-vendor affiliation. Provided without warranty.
+
+## Microsoft Edge store submission
+
+See [the submission kit](docs/EDGE_STORE_SUBMISSION.md) for account setup, exact upload files, copy-ready listing and privacy disclosures, certification notes and mandatory manual Edge gates. See [security review](docs/EDGE_SECURITY_REVIEW.md) for scope, changes and residual risks. Hush is not yet approved or published in Edge Add-ons. The deployed website may lag this candidate until separately updated.
