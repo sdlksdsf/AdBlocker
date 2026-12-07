@@ -155,3 +155,7 @@ YouTube Assist is only a cosmetic/available-skip-button helper, not guaranteed i
 - Store account, publisher name clearance, manual gates, store upload/review and public store installation are **pending**. Website production deployment was not changed by this preparation.
 
 **Decision: prepared for owner acceptance testing; not yet cleared for public submission.** Complete section 3 before pressing Publish.
+
+### Follow-up credential check
+
+An additional offline source/history/build/archive secret scan found no unresolved credential findings after reviewing public hashes and a bundled React false positive. The scan is now a CI gate and validates itself with a synthetic detection canary. See EDGE_SECURITY_REVIEW.md for scope and exclusions. The extension ZIP itself is unchanged; its SHA-256 above still applies. No API keys or shared backend credentials are needed to install or use Hush.

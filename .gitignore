@@ -6,3 +6,16 @@ test-results/
 public/downloads/
 
 .venv/
+
+# Credentials and local deployment state must never enter source control.
+.env
+.env.*
+!.env.example
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+.npmrc
+.netrc

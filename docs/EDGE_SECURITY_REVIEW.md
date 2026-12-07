@@ -46,3 +46,15 @@ Highest-impact operational threat: compromise of the Microsoft publisher account
 Local tests: 17 passing tests after hardening, including malicious/malformed message cases, hostname normalization, CSP/surface checks, rule validation and deterministic ZIP tests. `npm audit --json`: zero known vulnerabilities at review time. `npm run build`: successful; benign Lucide bundler directive warnings remain. `git diff --check`: clean at review time.
 
 Native browser CI outcomes are recorded in the release result section of EDGE_STORE_SUBMISSION.md after runs complete. Headless Guard enforcement tests use a fixture with optional permissions pregranted; they do not verify the interactive permission prompt. Manual Edge gates remain separate even if CI passes.
+
+## Follow-up: secrets and release-pipeline audit
+
+A dedicated offline `detect-secrets 1.5.0` scan covers tracked/untracked nonignored source text, unique reachable Git-history text blobs (including deleted versions), built website text, and unpacked release archives including nested source/submission ZIPs. Binary assets, ignored local environment files, credentials held by the platform, unreachable Git objects and third-party service dashboards are outside scope. No candidate credentials are sent to verification endpoints. Findings report location/type only, never raw values.
+
+The scanner includes a synthetic private-key-header canary and refuses to report success unless detection works. Reviewed false positives are the public upstream filter commit, syntactically valid npm integrity checksums, and one exact finding digest for a greedy match across bundled React code. The React finding is 118621 characters of code after a password-input keyword, not a credential; a changed match requires review. No broad file exclusion was used to dismiss it.
+
+Local scan found no unresolved credential findings. The extension requires no provider API key, database credential, service-role key, private signing key, shared password or backend token. No secret rotation was indicated by the reviewed results. This is not proof that unknown or unusually formatted secrets cannot exist.
+
+Prevention added: credential/deployment-state ignore patterns, full-history offline scanning as a CI release gate, checkout credentials not persisted, and GitHub Actions pinned to exact commits. Git ignore rules do not protect a secret already committed; the historical scan is separate. If a real secret is ever found, revoke/rotate it first and coordinate history cleanup; merely deleting its current file is insufficient.
+
+Store-policy readiness remains as documented in EDGE_STORE_SUBMISSION.md. No excessive new runtime permissions, remote executable code, telemetry or unsupported privacy claims were added. Microsoft certification, publisher-name rights, owner privacy declarations and interactive/manual acceptance gates still cannot be signed off by this automated scan.
