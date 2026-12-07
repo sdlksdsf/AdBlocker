@@ -39,3 +39,26 @@ jobs:
           path: |
             docs/*.png
             public/extension-screenshot.png
+
+  edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps msedge
+      - run: node scripts/ci-browser.mjs
+        env:
+          CHROMIUM_PATH: /opt/microsoft/msedge/msedge
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: edge-captures
+          path: |
+            docs/*.png
+            public/extension-screenshot.png
